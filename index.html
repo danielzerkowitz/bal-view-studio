@@ -260,6 +260,14 @@ button, input { font-family: inherit; }
               <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700;">{{ lane.name }}</span>
             </sc-if>
             <span style="font-size: 11px; font-weight: 700; background: #ffffff; color: #313131; border-radius: 9999px; padding: 1px 8px;">{{ lane.count }}</span>
+            <span style="display: inline-flex; margin-left: 2px;">
+              <button onClick="{{ lane.onUp }}" title="Move lane up" style="width: 22px; height: 22px; border: none; background: transparent; border-radius: 4px; color: #747474; opacity: {{ lane.upOpacity }}; display: flex; align-items: center; justify-content: center; padding: 0; cursor: {{ lane.upCursor }}; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #000d6e; background: #ffffff;">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" style="transform: rotate(180deg);"><path d="M5,7.874a1.238,1.238,0,0,1-.879-.364L.206,3.393A.75.75,0,1,1,1.294,2.36L4.819,6.072a.249.249,0,0,0,.362,0L8.706,2.36A.75.75,0,1,1,9.794,3.393L5.9,7.5A1.269,1.269,0,0,1,5,7.874Z"></path></svg>
+              </button>
+              <button onClick="{{ lane.onDown }}" title="Move lane down" style="width: 22px; height: 22px; border: none; background: transparent; border-radius: 4px; color: #747474; opacity: {{ lane.downOpacity }}; display: flex; align-items: center; justify-content: center; padding: 0; cursor: {{ lane.downCursor }}; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #000d6e; background: #ffffff;">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5,7.874a1.238,1.238,0,0,1-.879-.364L.206,3.393A.75.75,0,1,1,1.294,2.36L4.819,6.072a.249.249,0,0,0,.362,0L8.706,2.36A.75.75,0,1,1,9.794,3.393L5.9,7.5A1.269,1.269,0,0,1,5,7.874Z"></path></svg>
+              </button>
+            </span>
             <button onClick="{{ lane.onRename }}" title="Rename lane" style="width: 26px; height: 26px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #000d6e; background: #ffffff;">
               <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M10.715 -0.000976562C10.5152 -0.000976562 10.3174 0.0389464 10.1332 0.116448C9.95019 0.193468 9.78428 0.306058 9.64512 0.447676L1.40732 8.64549C1.34616 8.70635 1.30179 8.782 1.27853 8.86508L0.0185299 13.3651C-0.0301752 13.539 0.0187291 13.7257 0.146458 13.8535C0.274188 13.9812 0.46088 14.0301 0.634827 13.9814L5.13483 12.7214C5.21791 12.6981 5.29356 12.6537 5.35442 12.5926L13.5521 4.3549L13.5535 4.35355C13.6934 4.21438 13.8045 4.04896 13.8804 3.86676C13.9566 3.68398 13.9958 3.48792 13.9958 3.2899C13.9958 3.09188 13.9566 2.89582 13.8804 2.71303C13.8045 2.53083 13.6934 2.3654 13.5535 2.22624L13.5521 2.2249L11.7859 0.448721C11.6466 0.306611 11.4803 0.193657 11.2968 0.116448C11.1126 0.0389464 10.9148 -0.000976562 10.715 -0.000976562Z"></path></svg>
             </button>
@@ -1081,12 +1089,30 @@ class Component extends DCLogic {
     if (looseBfs.length) shelfGroups.push({ hasEpic: false, indent: '0px', epic: null, bfs: looseBfs });
     const shelfCount = unplaced.length + unplacedBfs.length;
 
-    const lanes = v.lanes.map(l => {
+    const bump = (laneId, dir) => this.mut(dd => {
+      const vv = this.view(dd);
+      const j = vv.lanes.findIndex(x => x.id === laneId);
+      const k = j + dir;
+      if (j < 0 || k < 0 || k >= vv.lanes.length) return;
+      const t = vv.lanes[k];
+      vv.lanes[k] = vv.lanes[j];
+      vv.lanes[j] = t;
+    });
+
+    const lanes = v.lanes.map((l, li) => {
       const laneBfs = v.items.filter(it => it.type === 'BF' && it.lane === l.id);
       const laneCount = laneBfs.length + v.items.filter(it => it.type === 'F' && laneBfs.some(b => b.id === it.parent)).length;
+      const canUp = li > 0;
+      const canDown = li < v.lanes.length - 1;
       return {
         name: l.name,
         count: laneCount,
+        upOpacity: canUp ? 1 : 0.25,
+        upCursor: canUp ? 'pointer' : 'default',
+        downOpacity: canDown ? 1 : 0.25,
+        downCursor: canDown ? 'pointer' : 'default',
+        onUp: () => { if (canUp) bump(l.id, -1); },
+        onDown: () => { if (canDown) bump(l.id, 1); },
         collapsed: !!l.collapsed, expanded: !l.collapsed,
         caret: l.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
         isEditing: !!(ed && ed.kind === 'lane' && ed.id === l.id),
