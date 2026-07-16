@@ -4,11 +4,11 @@ A board for visualising Azure DevOps work items across the steps of an end-to-en
 
 ## Running
 
-The app is a single static HTML page. Serve the folder with any static file server and open `E2E Process View.html`:
+The app is a single static HTML page (`index.html`). Serve the folder with any static file server:
 
 ```sh
 python3 -m http.server 8642
-# → http://localhost:8642/E2E%20Process%20View.html
+# → http://localhost:8642/
 ```
 
 (Opening the file directly via `file://` also works in most browsers; React is loaded from a CDN, so an internet connection is required either way.)
@@ -30,6 +30,6 @@ python3 -m http.server 8642
 
 ## Structure
 
-- `E2E Process View.html` — the entire app: template markup plus the logic in an embedded `data-dc-script` block.
+- `index.html` — the entire app: template markup plus the logic in an embedded `data-dc-script` block.
 - `support.js` — the dc-runtime that renders the template with React (generated file, do not edit).
 - `assets/`, `fonts/` — Baloise brand assets.
