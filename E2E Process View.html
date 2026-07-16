@@ -883,21 +883,30 @@ class Component extends DCLogic {
           if (!ep) return;
           const fromIdx = vv.columns.findIndex(x => x.id === ep.col);
           const toIdx = vv.columns.findIndex(x => x.id === colId);
-          const delta = fromIdx < 0 ? 0 : toIdx - fromIdx;
           ep.col = colId;
-          if (delta !== 0) {
-            const bfs = vv.items.filter(it => it.type === 'BF' && it.epic === ep.id);
+          const nF = (bfs) => bfs.length + vv.items.filter(it => it.type === 'F' && bfs.some(b => b.id === it.parent)).length;
+          if (fromIdx < 0) {
+            const laneIds = new Set(vv.lanes.map(x => x.id));
+            const cIds = new Set(vv.columns.map(x => x.id));
+            const bfs = vv.items.filter(it => it.type === 'BF' && it.epic === ep.id && (!it.lane || !laneIds.has(it.lane) || !it.col || !cIds.has(it.col)));
+            if (bfs.length) {
+              bfs.forEach(it => { it.lane = vv.lanes[0].id; it.col = colId; });
+              moved = { ref: ep.ref || ep.id, n: nF(bfs), col: vv.columns[toIdx].name, lane: vv.lanes[0].name, placed: true };
+            }
+          } else if (toIdx !== fromIdx) {
+            const delta = toIdx - fromIdx;
+            const bfs = vv.items.filter(it => it.type === 'BF' && it.epic === ep.id && vv.columns.some(x => x.id === it.col));
             bfs.forEach(it => {
               const i = vv.columns.findIndex(x => x.id === it.col);
               const ni = Math.min(Math.max(i + delta, 0), vv.columns.length - 1);
               it.col = vv.columns[ni].id;
             });
-            const nKids = bfs.length + vv.items.filter(it => it.type === 'F' && bfs.some(b => b.id === it.parent)).length;
-            moved = { ref: ep.id, n: nKids, col: vv.columns[toIdx].name };
+            moved = { ref: ep.ref || ep.id, n: nF(bfs), col: vv.columns[toIdx].name };
           }
         });
         this.setState({ drag: null, over: null });
-        if (moved) this.notify('Epic ' + moved.ref + ' moved to "' + moved.col + '" \u2014 ' + moved.n + ' linked items moved along');
+        if (moved && moved.placed) this.notify('Epic ' + moved.ref + ' placed in "' + moved.col + '" \u2014 ' + moved.n + ' linked items placed alongside in "' + moved.lane + '"');
+        else if (moved) this.notify('Epic ' + moved.ref + ' moved to "' + moved.col + '" \u2014 ' + moved.n + ' linked items moved along');
       }
     };
   }
