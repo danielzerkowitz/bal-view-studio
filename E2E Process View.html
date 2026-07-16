@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face { font-family: "BaloiseCreateHeadline"; font-weight: 700; font-display: swap; src: url("fonts/BaloiseCreateHeadline-Bold.ttf") format("truetype"); }
+@font-face { font-family: "BaloiseCreateHeadline"; font-weight: 300; font-display: swap; src: url("fonts/BaloiseCreateHeadline-Light.ttf") format("truetype"); }
+@font-face { font-family: "BaloiseCreateText"; font-weight: 400; font-display: swap; src: url("fonts/BaloiseCreateText-Regular.ttf") format("truetype"); }
+@font-face { font-family: "BaloiseCreateText"; font-weight: 700; font-display: swap; src: url("fonts/BaloiseCreateText-Bold.ttf") format("truetype"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "BaloiseCreateText", Arial, sans-serif; color: #000d6e; background: #f6f6f6; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+a { color: #000d6e; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+a:hover { color: #0014aa; }
+a:active { color: #000739; }
+button, input { font-family: inherit; }
+::selection { background: #000d6e; color: #ffffff; }
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { background: #b6b6b6; border-radius: 999px; border: 2px solid #f6f6f6; }
+::-webkit-scrollbar-track { background: transparent; }
+@keyframes balFadeUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes balPop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+@keyframes balFade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</helmet>
+<div data-screen-label="E2E board" style="height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: #f6f6f6;">
+  <header style="flex: none; height: 56px; background: #ffffff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; gap: 14px; padding: 0 20px;">
+    <img src="assets/baloise-logo.svg" alt="Baloise" style="height: 22px; display: block;" />
+    <div style="width: 1px; height: 24px; background: #e8e8e8;"></div>
+    <div style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-weight: 700; font-size: 17px;">View Studio</div>
+    <div style="flex: 1;"></div>
+    <div style="width: 32px; height: 32px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">NK</div>
+  </header>
+
+  <div style="flex: none; background: #ffffff; border-bottom: 1px solid #e8e8e8; display: flex; align-items: center; gap: 12px; padding: 10px 20px;">
+    <div data-menu="views" style="position: relative;">
+      <button onClick="{{ onViewMenuToggle }}" style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: none; background: transparent; border-radius: 4px; cursor: pointer; color: #000d6e; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #f6f6f6;">
+        <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-weight: 700; font-size: 17px;">{{ viewName }}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5,7.874a1.238,1.238,0,0,1-.879-.364L.206,3.393A.75.75,0,1,1,1.294,2.36L4.819,6.072a.249.249,0,0,0,.362,0L8.706,2.36A.75.75,0,1,1,9.794,3.393L5.9,7.5A1.269,1.269,0,0,1,5,7.874Z"></path></svg>
+      </button>
+      <sc-if value="{{ viewMenuOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; top: calc(100% + 6px); left: 0; width: 300px; background: #ffffff; border-radius: 4px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); padding: 6px; z-index: 60; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #747474; padding: 6px 10px 4px;">Saved views</div>
+          <sc-for list="{{ viewsList }}" as="vw" hint-placeholder-count="2">
+            <div onClick="{{ vw.onPick }}" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; cursor: pointer; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #f6f6f6;">
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 14px; font-weight: 700; color: #000d6e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ vw.name }}</div>
+                <div style="font-size: 12px; color: #747474;">{{ vw.type }}</div>
+              </div>
+              <sc-if value="{{ vw.active }}" hint-placeholder-val="{{ false }}">
+                <svg width="12" height="12" viewBox="0 0 14 14" fill="#168741" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M13.637 1.19792C14.0627 1.54974 14.1227 2.18006 13.7708 2.60579L5.73084 12.335L5.72842 12.3379C5.54554 12.5575 5.31602 12.7336 5.05655 12.8534C4.79707 12.9731 4.51417 13.0336 4.22842 13.0302L4.22752 13.0302C3.93709 13.0266 3.65125 12.9573 3.39146 12.8274C3.13254 12.6979 2.9062 12.5117 2.72931 12.2826C2.72871 12.2818 2.72812 12.281 2.72752 12.2802L0.210633 9.04426C-0.128437 8.60831 -0.0499029 7.98003 0.386044 7.64096C0.821992 7.30189 1.45027 7.38043 1.78934 7.81638L4.25291 10.9838L12.2291 1.33176C12.5809 0.906034 13.2113 0.846112 13.637 1.19792Z"></path></svg>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="height: 1px; background: #e8e8e8; margin: 6px 4px;"></div>
+          <div onClick="{{ onOpenWizard }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 700; color: #000d6e; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #f6f6f6;">
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1C8 0.447715 7.55228 0 7 0C6.44772 0 6 0.447715 6 1V6H1C0.447715 6 0 6.44772 0 7C0 7.55228 0.447715 8 1 8H6V13C6 13.5523 6.44772 14 7 14C7.55228 14 8 13.5523 8 13V8H13C13.5523 8 14 7.55228 14 7C14 6.44772 13.5523 6 13 6H8V1Z"></path></svg>
+            New view
+          </div>
+          <div onClick="{{ onOpenImport }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 700; color: #000d6e; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #f6f6f6;">
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M7 0c.55 0 1 .45 1 1v5.59l1.79-1.8a1 1 0 0 1 1.42 1.42l-3.5 3.5a1 1 0 0 1-1.42 0l-3.5-3.5A1 1 0 0 1 4.2 4.8L6 6.59V1c0-.55.45-1 1-1Z"></path><path d="M1 8.5c.55 0 1 .45 1 1V12h10V9.5a1 1 0 1 1 2 0v3c0 .83-.67 1.5-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-3c0-.55.45-1 1-1Z"></path></svg>
+            Import data
+          </div>
+          <div onClick="{{ onResetData }}" style="padding: 6px 10px 8px; font-size: 12px; color: #747474; cursor: pointer; border-radius: 4px;" style-hover="color: #000d6e;">Reset demo data</div>
+        </div>
+      </sc-if>
+    </div>
+    <span style="display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #e5e7f0; color: #000d6e;">{{ typeLabel }}</span>
+    <div style="flex: 1;"></div>
+    <div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #747474;">
+      <span style="width: 8px; height: 8px; border-radius: 9999px; background: #168741; display: inline-block;"></span>
+      {{ syncText }}
+    </div>
+    <div style="width: 1px; height: 24px; background: #e8e8e8;"></div>
+    <button onClick="{{ onClearView }}" title="Clear view — remove all cards" style="width: 34px; height: 34px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #fce8e6; color: #ea1800;">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+    </button>
+    <button onClick="{{ onOpenImport }}" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; padding: 7px 16px; border-radius: 4px; border: 2px solid #000d6e; background: transparent; color: #000d6e; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #000d6e; color: #ffffff;">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M7 0c.55 0 1 .45 1 1v5.59l1.79-1.8a1 1 0 0 1 1.42 1.42l-3.5 3.5a1 1 0 0 1-1.42 0l-3.5-3.5A1 1 0 0 1 4.2 4.8L6 6.59V1c0-.55.45-1 1-1Z"></path><path d="M1 8.5c.55 0 1 .45 1 1V12h10V9.5a1 1 0 1 1 2 0v3c0 .83-.67 1.5-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-3c0-.55.45-1 1-1Z"></path></svg>
+      Import data
+    </button>
+    <button onClick="{{ onOpenWizard }}" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 4px; border: none; background: #000d6e; color: #ffffff; cursor: pointer; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #0014aa;" style-active="background: #000739;">
+      <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1C8 0.447715 7.55228 0 7 0C6.44772 0 6 0.447715 6 1V6H1C0.447715 6 0 6.44772 0 7C0 7.55228 0.447715 8 1 8H6V13C6 13.5523 6.44772 14 7 14C7.55228 14 8 13.5523 8 13V8H13C13.5523 8 14 7.55228 14 7C14 6.44772 13.5523 6 13 6H8V1Z"></path></svg>
+      New view
+    </button>
+  </div>
+
+  <div style="flex: 1; display: flex; min-height: 0;">
+    <sc-if value="{{ shelfVisible }}" hint-placeholder-val="{{ false }}">
+      <div onDragOver="{{ shelfDragOver }}" onDrop="{{ shelfDrop }}" onDragLeave="{{ shelfDragLeave }}" style="flex: none; width: 272px; display: flex; flex-direction: column; background: {{ bayBg }}; transition: background 150ms ease; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+        <div style="padding: 16px 16px 10px;">
+          <div style="display: flex; align-items: center; gap: 9px;">
+            <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 16px; font-weight: 700; color: #ffffff;">Holding bay</span>
+            <span style="font-size: 11px; font-weight: 700; background: #fa9319; color: #000739; border-radius: 9999px; padding: 1px 8px;">{{ shelfCount }}</span>
+          </div>
+          <div style="font-size: 12px; color: rgba(255,255,255,0.66); margin-top: 5px; line-height: 1.5;">{{ shelfHint }}</div>
+        </div>
+        <div style="flex: 1; overflow-y: auto; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 12px; outline: {{ bayOutline }}; outline-offset: -8px; border-radius: 12px;">
+          <sc-for list="{{ shelfCards }}" as="sh" hint-placeholder-count="2">
+            <div draggable="true" onDragStart="{{ sh.onDragStart }}" onDragEnd="{{ sh.onDragEnd }}" style="flex: none; background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.3); cursor: grab; opacity: {{ sh.opacity }}; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.5);">
+              <div style="background: #fa9319; color: #000739; display: flex; align-items: center; gap: 7px; padding: 5px 12px;">
+                <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Epic</span>
+                <span style="font-size: 11px; font-weight: 700; opacity: 0.8;">{{ sh.ref }}</span>
+                <span style="flex: 1;"></span>
+                <span style="font-size: 11px; font-weight: 700;">{{ sh.counts }}</span>
+                <button onClick="{{ sh.onDelete }}" title="Delete epic and its linked items" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #000739; opacity: 0.55; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -6px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="opacity: 1; background: rgba(0,7,57,0.12);">
+                  <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                </button>
+              </div>
+              <div style="padding: {{ cardPad }}; display: flex; flex-direction: column; gap: 7px;">
+                <div style="font-size: {{ titleFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ sh.name }}</div>
+                <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                  <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ sh.initials }}</span>
+                  <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ sh.assignee }}</span>
+                  </sc-if>
+                  <span style="flex: 1;"></span>
+                  <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
+                    <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ sh.statusColor }};"></span>
+                    {{ sh.statusLabel }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ shelfEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="border: 2px dashed rgba(255,255,255,0.4); border-radius: 6px; padding: 22px 14px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.66);">Drop the epic here</div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+  <div style="flex: 1; overflow: auto;">
+    <div style="min-width: {{ minW }};">
+      <div style="position: sticky; top: 0; z-index: 20; background: #f6f6f6; padding: 12px 16px 6px;">
+        <div style="display: grid; grid-template-columns: {{ gridTemplate }};">
+          <sc-for list="{{ cols }}" as="col" hint-placeholder-count="6">
+            <div style="position: relative; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 8px; min-width: 0;">
+              <sc-if value="{{ col.isEditing }}" hint-placeholder-val="{{ false }}">
+                <input value="{{ col.editValue }}" onChange="{{ onEditChange }}" onKeyDown="{{ onEditKey }}" onBlur="{{ onEditBlur }}" autoFocus="{{ true }}" style="flex: 1; min-width: 0; font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #000d6e; padding: 3px 8px; border: 2px solid #000d6e; border-radius: 4px; outline: none; background: #ffffff;" />
+              </sc-if>
+              <sc-if value="{{ col.notEditing }}" hint-placeholder-val="{{ true }}">
+                <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ col.name }}</span>
+                <span style="flex: none; font-size: 11px; font-weight: 700; background: #e8e8e8; color: #313131; border-radius: 9999px; padding: 1px 8px;">{{ col.count }}</span>
+                <span style="flex: 1;"></span>
+                <span data-menu="col" style="position: relative; display: flex;">
+                  <button onClick="{{ col.onMenu }}" title="Column options" style="width: 26px; height: 26px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #e8e8e8; color: #000d6e;">
+                    <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><circle cx="7" cy="2" r="2"></circle><circle cx="7" cy="7" r="2"></circle><circle cx="7" cy="12" r="2"></circle></svg>
+                  </button>
+                  <sc-if value="{{ col.menuOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="position: absolute; top: calc(100% + 4px); right: 0; width: 170px; background: #ffffff; border-radius: 4px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); padding: 4px; z-index: 40; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+                      <div onClick="{{ col.onRename }}" style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 4px; font-size: 14px; color: #000d6e; cursor: pointer;" style-hover="background: #f6f6f6;">
+                        <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M10.715 -0.000976562C10.5152 -0.000976562 10.3174 0.0389464 10.1332 0.116448C9.95019 0.193468 9.78428 0.306058 9.64512 0.447676L1.40732 8.64549C1.34616 8.70635 1.30179 8.782 1.27853 8.86508L0.0185299 13.3651C-0.0301752 13.539 0.0187291 13.7257 0.146458 13.8535C0.274188 13.9812 0.46088 14.0301 0.634827 13.9814L5.13483 12.7214C5.21791 12.6981 5.29356 12.6537 5.35442 12.5926L13.5521 4.3549L13.5535 4.35355C13.6934 4.21438 13.8045 4.04896 13.8804 3.86676C13.9566 3.68398 13.9958 3.48792 13.9958 3.2899C13.9958 3.09188 13.9566 2.89582 13.8804 2.71303C13.8045 2.53083 13.6934 2.3654 13.5535 2.22624L13.5521 2.2249L11.7859 0.448721C11.6466 0.306611 11.4803 0.193657 11.2968 0.116448C11.1126 0.0389464 10.9148 -0.000976562 10.715 -0.000976562Z"></path></svg>
+                        Rename
+                      </div>
+                      <sc-if value="{{ col.canDelete }}" hint-placeholder-val="{{ true }}">
+                        <div onClick="{{ col.onDelete }}" style="display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 4px; font-size: 14px; color: #ea1800; cursor: pointer;" style-hover="background: #fce8e6;">
+                          <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                          Delete column
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="display: flex; align-items: center; justify-content: center;">
+            <button onClick="{{ addColumn }}" title="Add column" style="width: 30px; height: 30px; border-radius: 9999px; border: 1px dashed #b6b6b6; background: transparent; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="border-color: #000d6e; color: #000d6e; background: #ffffff;">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1C8 0.447715 7.55228 0 7 0C6.44772 0 6 0.447715 6 1V6H1C0.447715 6 0 6.44772 0 7C0 7.55228 0.447715 8 1 8H6V13C6 13.5523 6.44772 14 7 14C7.55228 14 8 13.5523 8 13V8H13C13.5523 8 14 7.55228 14 7C14 6.44772 13.5523 6 13 6H8V1Z"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin: 4px 16px 4px; padding: 6px 12px; background: {{ epicBandBg }}; border: 1px solid #e8e8e8; border-radius: 4px;">
+        <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700;">Epics</span>
+        <span style="font-size: 11px; font-weight: 700; background: #ffffff; color: #313131; border-radius: 9999px; padding: 1px 8px;">{{ epicCount }}</span>
+        <span style="flex: 1;"></span>
+        <span style="font-size: 11px; color: #747474;">one epic per step — linked items follow when an epic moves</span>
+      </div>
+      <div style="display: grid; grid-template-columns: {{ gridTemplate }}; margin: 0 16px; border-bottom: 1px solid #e8e8e8;">
+        <sc-for list="{{ epicCells }}" as="ecell" hint-placeholder-count="6">
+          <div onDragOver="{{ ecell.onDragOver }}" onDrop="{{ ecell.onDrop }}" onDragLeave="{{ ecell.onDragLeave }}" style="min-height: 84px; padding: 8px 8px 14px; border-right: 1px solid #e8e8e8; display: flex; flex-direction: column; gap: 10px; border-radius: 6px; background: {{ ecell.bg }}; outline: {{ ecell.outline }}; outline-offset: -4px; transition: background 150ms ease;">
+            <sc-for list="{{ ecell.epicCards }}" as="ec" hint-placeholder-count="1">
+              <div draggable="true" onDragStart="{{ ec.onDragStart }}" onDragEnd="{{ ec.onDragEnd }}" style="background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.12); cursor: grab; opacity: {{ ec.opacity }}; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.15);">
+                <div style="background: #fa9319; color: #000739; display: flex; align-items: center; gap: 7px; padding: 5px 12px;">
+                  <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Epic</span>
+                  <span style="font-size: 11px; font-weight: 700; opacity: 0.8;">{{ ec.ref }}</span>
+                  <span style="flex: 1;"></span>
+                  <span style="font-size: 11px; font-weight: 700;">{{ ec.counts }}</span>
+                  <button onClick="{{ ec.onDelete }}" title="Delete epic and its linked items" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #000739; opacity: 0.55; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -6px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="opacity: 1; background: rgba(0,7,57,0.12);">
+                    <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                  </button>
+                </div>
+                <div style="padding: {{ cardPad }}; display: flex; flex-direction: column; gap: 7px;">
+                  <div style="font-size: {{ titleFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ ec.name }}</div>
+                  <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                    <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ ec.initials }}</span>
+                    <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                      <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ ec.assignee }}</span>
+                    </sc-if>
+                    <span style="flex: 1;"></span>
+                    <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
+                      <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ ec.statusColor }};"></span>
+                      {{ ec.statusLabel }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div></div>
+      </div>
+
+      <sc-for list="{{ lanes }}" as="lane" hint-placeholder-count="3">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin: 10px 16px 4px; padding: 6px 12px; background: {{ laneBg }}; border: 1px solid #e8e8e8; border-radius: 4px;">
+            <button onClick="{{ lane.onToggle }}" title="Collapse lane" style="width: 24px; height: 24px; border: none; background: transparent; color: #000d6e; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">
+              <svg width="11" height="11" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" style="transition: transform 300ms cubic-bezier(0.25,0.8,0.5,1); transform: {{ lane.caret }};"><path d="M5,7.874a1.238,1.238,0,0,1-.879-.364L.206,3.393A.75.75,0,1,1,1.294,2.36L4.819,6.072a.249.249,0,0,0,.362,0L8.706,2.36A.75.75,0,1,1,9.794,3.393L5.9,7.5A1.269,1.269,0,0,1,5,7.874Z"></path></svg>
+            </button>
+            <sc-if value="{{ lane.isEditing }}" hint-placeholder-val="{{ false }}">
+              <input value="{{ lane.editValue }}" onChange="{{ onEditChange }}" onKeyDown="{{ onEditKey }}" onBlur="{{ onEditBlur }}" autoFocus="{{ true }}" style="width: 260px; font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700; color: #000d6e; padding: 3px 8px; border: 2px solid #000d6e; border-radius: 4px; outline: none; background: #ffffff;" />
+            </sc-if>
+            <sc-if value="{{ lane.notEditing }}" hint-placeholder-val="{{ true }}">
+              <span style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-size: 15px; font-weight: 700;">{{ lane.name }}</span>
+            </sc-if>
+            <span style="font-size: 11px; font-weight: 700; background: #ffffff; color: #313131; border-radius: 9999px; padding: 1px 8px;">{{ lane.count }}</span>
+            <button onClick="{{ lane.onRename }}" title="Rename lane" style="width: 26px; height: 26px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #000d6e; background: #ffffff;">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M10.715 -0.000976562C10.5152 -0.000976562 10.3174 0.0389464 10.1332 0.116448C9.95019 0.193468 9.78428 0.306058 9.64512 0.447676L1.40732 8.64549C1.34616 8.70635 1.30179 8.782 1.27853 8.86508L0.0185299 13.3651C-0.0301752 13.539 0.0187291 13.7257 0.146458 13.8535C0.274188 13.9812 0.46088 14.0301 0.634827 13.9814L5.13483 12.7214C5.21791 12.6981 5.29356 12.6537 5.35442 12.5926L13.5521 4.3549L13.5535 4.35355C13.6934 4.21438 13.8045 4.04896 13.8804 3.86676C13.9566 3.68398 13.9958 3.48792 13.9958 3.2899C13.9958 3.09188 13.9566 2.89582 13.8804 2.71303C13.8045 2.53083 13.6934 2.3654 13.5535 2.22624L13.5521 2.2249L11.7859 0.448721C11.6466 0.306611 11.4803 0.193657 11.2968 0.116448C11.1126 0.0389464 10.9148 -0.000976562 10.715 -0.000976562Z"></path></svg>
+            </button>
+            <sc-if value="{{ lane.canDelete }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ lane.onDelete }}" title="Delete lane" style="width: 26px; height: 26px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #ea1800; background: #ffffff;">
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+              </button>
+            </sc-if>
+          </div>
+          <sc-if value="{{ lane.expanded }}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: {{ gridTemplate }}; margin: 0 16px; border-bottom: 1px solid #e8e8e8;">
+              <sc-for list="{{ lane.cells }}" as="cell" hint-placeholder-count="6">
+                <div onDragOver="{{ cell.onDragOver }}" onDrop="{{ cell.onDrop }}" onDragLeave="{{ cell.onDragLeave }}" style="min-height: 88px; padding: 8px 8px 14px; border-right: 1px solid #e8e8e8; display: flex; flex-direction: column; gap: 12px; border-radius: 6px; background: {{ cell.bg }}; outline: {{ cell.outline }}; outline-offset: -4px; transition: background 150ms ease;">
+                  <sc-for list="{{ cell.groups }}" as="group" hint-placeholder-count="1">
+                    <div style="display: flex; flex-direction: column;">
+                      <div draggable="true" onDragStart="{{ group.bf.onDragStart }}" onDragEnd="{{ group.bf.onDragEnd }}" style="background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.12); padding: {{ cardPad }}; cursor: grab; opacity: {{ group.bf.opacity }}; display: flex; flex-direction: column; gap: 7px; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.15);">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                          <span style="font-size: 12px; font-weight: 700; color: #747474; flex: none;">{{ group.bf.ado }}</span>
+                          <span title="Parent epic — linked in Azure DevOps, cannot be changed in a view" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #747474; flex: none; cursor: help;">
+                            <span style="width: 7px; height: 7px; border-radius: 2px; background: #fa9319;"></span>
+                            {{ group.bf.epicRef }}
+                          </span>
+                          <span style="flex: 1;"></span>
+                          <span style="font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 9999px; background: {{ group.bf.typeBg }}; color: {{ group.bf.typeFg }}; white-space: nowrap;">{{ group.bf.typeLabel }}</span>
+                          <button onClick="{{ group.bf.onDelete }}" title="Delete business feature and its features" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #b6b6b6; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -4px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #ea1800; background: #fce8e6;">
+                            <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                          </button>
+                        </div>
+                        <div style="font-size: {{ titleFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ group.bf.title }}</div>
+                        <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                          <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ group.bf.initials }}</span>
+                          <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                            <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ group.bf.assignee }}</span>
+                          </sc-if>
+                          <span style="flex: 1;"></span>
+                          <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
+                            <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ group.bf.statusColor }};"></span>
+                            {{ group.bf.statusLabel }}
+                          </span>
+                        </div>
+                      </div>
+                      <sc-if value="{{ group.hasChildren }}" hint-placeholder-val="{{ false }}">
+                        <div style="margin-left: 12px; padding: 10px 0 0 12px; border-left: 2px solid {{ group.rail }}; display: flex; flex-direction: column; gap: 10px;">
+                          <sc-for list="{{ group.children }}" as="child" hint-placeholder-count="1">
+                            <div title="Attached to its business feature — moves with it" style="background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.12); padding: {{ subPad }}; display: flex; flex-direction: column; gap: 7px;">
+                              <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                                <span style="font-size: 12px; font-weight: 700; color: #747474; flex: none;">{{ child.ado }}</span>
+                                <span style="flex: 1;"></span>
+                                <span style="font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 9999px; background: {{ child.typeBg }}; color: {{ child.typeFg }}; white-space: nowrap;">{{ child.typeLabel }}</span>
+                                <button onClick="{{ child.onDelete }}" title="Delete feature" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #b6b6b6; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -4px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #ea1800; background: #fce8e6;">
+                                  <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                                </button>
+                              </div>
+                              <div style="font-size: {{ subFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ child.title }}</div>
+                              <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                                <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ child.initials }}</span>
+                                <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                                  <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ child.assignee }}</span>
+                                </sc-if>
+                                <span style="flex: 1;"></span>
+                                <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
+                                  <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ child.statusColor }};"></span>
+                                  {{ child.statusLabel }}
+                                </span>
+                              </div>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <div></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <button onClick="{{ addLane }}" style="display: flex; align-items: center; gap: 8px; width: calc(100% - 32px); margin: 12px 16px 24px; padding: 10px 14px; border: 1px dashed #b6b6b6; border-radius: 4px; background: transparent; color: #747474; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="border-color: #000d6e; color: #000d6e; background: #ffffff;">
+        <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1C8 0.447715 7.55228 0 7 0C6.44772 0 6 0.447715 6 1V6H1C0.447715 6 0 6.44772 0 7C0 7.55228 0.447715 8 1 8H6V13C6 13.5523 6.44772 14 7 14C7.55228 14 8 13.5523 8 13V8H13C13.5523 8 14 7.55228 14 7C14 6.44772 13.5523 6 13 6H8V1Z"></path></svg>
+        Add swim lane
+      </button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<sc-if value="{{ wizOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Create view wizard" style="position: fixed; inset: 0; background: rgba(0,7,57,0.4); z-index: 100; display: flex; align-items: center; justify-content: center; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+    <div style="width: 580px; max-width: calc(100vw - 48px); max-height: 86vh; overflow: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); padding: 28px 32px; animation: balPop 300ms cubic-bezier(0.25,0.8,0.5,1);">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <div style="flex: 1;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #747474; margin-bottom: 6px;">{{ wizStepLabel }}</div>
+          <h2 style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.3; margin: 0;">Create a new view</h2>
+        </div>
+        <button onClick="{{ wizCancel }}" title="Close" style="width: 32px; height: 32px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer;" style-hover="background: #f6f6f6; color: #000d6e;">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.70711 0.292893C1.31658 -0.0976311 0.683417 -0.0976311 0.292893 0.292893C-0.0976311 0.683417 -0.0976311 1.31658 0.292893 1.70711L5.58579 7L0.292893 12.2929C-0.0976311 12.6834 -0.0976311 13.3166 0.292893 13.7071C0.683417 14.0976 1.31658 14.0976 1.70711 13.7071L7 8.41421L12.2929 13.7071C12.6834 14.0976 13.3166 14.0976 13.7071 13.7071C14.0976 13.3166 14.0976 12.6834 13.7071 12.2929L8.41421 7L13.7071 1.70711C14.0976 1.31658 14.0976 0.683417 13.7071 0.292893C13.3166 -0.0976311 12.6834 -0.0976311 12.2929 0.292893L7 5.58579L1.70711 0.292893Z"></path></svg>
+        </button>
+      </div>
+      <p style="font-size: 14px; color: #747474; margin: 8px 0 22px; line-height: 1.5;">Views are generated from your Azure DevOps export. Epics and their linked business features and features stay in sync automatically — parent links come from Azure DevOps and cannot be changed in a view.</p>
+
+      <sc-if value="{{ wizStep1 }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px;">
+          <label style="font-size: 14px; font-weight: 700;">View name</label>
+          <input value="{{ wizName }}" onChange="{{ onWizName }}" placeholder="e.g. Household claims E2E" style="font-size: 16px; color: #000d6e; padding: 10px 12px; border: 1px solid #e8e8e8; border-radius: 4px; outline: none; transition: border-color 300ms cubic-bezier(0.25,0.8,0.5,1);" style-focus="border: 2px solid #000d6e; padding: 9px 11px;" />
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 14px; font-weight: 700;">View type</label>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ wizTypes }}" as="wt" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 12px; padding: {{ wt.pad }}; border: {{ wt.border }}; border-radius: 4px; background: {{ wt.bg }}; opacity: {{ wt.opacity }};">
+                <span style="flex: none; width: 18px; height: 18px; border-radius: 9999px; border: {{ wt.radio }}; background: #ffffff;"></span>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 14px; font-weight: 700; color: #000d6e;">{{ wt.title }}</div>
+                  <div style="font-size: 13px; color: #747474; line-height: 1.45;">{{ wt.desc }}</div>
+                </div>
+                <sc-if value="{{ wt.disabled }}" hint-placeholder-val="{{ false }}">
+                  <span style="flex: none; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 9999px; background: #e8e8e8; color: #747474;">Coming soon</span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ wizStep2 }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 14px; font-weight: 700;">Process steps (columns)</label>
+          <p style="font-size: 13px; color: #747474; margin: 0 0 6px; line-height: 1.5;">Each column is one step of the business process. Imported epics land in the holding bay on the left &mdash; drag each one onto its step. Business features land in the first step with their features attached.</p>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <sc-for list="{{ wizCols }}" as="wc" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="flex: none; width: 24px; height: 24px; border-radius: 9999px; background: #f6f6f6; color: #747474; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ wc.num }}</span>
+                <input value="{{ wc.value }}" onChange="{{ wc.onChange }}" placeholder="Step name" style="flex: 1; font-size: 15px; color: #000d6e; padding: 8px 12px; border: 1px solid #e8e8e8; border-radius: 4px; outline: none; transition: border-color 300ms cubic-bezier(0.25,0.8,0.5,1);" style-focus="border: 2px solid #000d6e; padding: 7px 11px;" />
+                <sc-if value="{{ wc.canRemove }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ wc.onRemove }}" title="Remove step" style="flex: none; width: 30px; height: 30px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer;" style-hover="background: #fce8e6; color: #ea1800;">
+                    <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.70711 0.292893C1.31658 -0.0976311 0.683417 -0.0976311 0.292893 0.292893C-0.0976311 0.683417 -0.0976311 1.31658 0.292893 1.70711L5.58579 7L0.292893 12.2929C-0.0976311 12.6834 -0.0976311 13.3166 0.292893 13.7071C0.683417 14.0976 1.31658 14.0976 1.70711 13.7071L7 8.41421L12.2929 13.7071C12.6834 14.0976 13.3166 14.0976 13.7071 13.7071C14.0976 13.3166 14.0976 12.6834 13.7071 12.2929L8.41421 7L13.7071 1.70711C14.0976 1.31658 14.0976 0.683417 13.7071 0.292893C13.3166 -0.0976311 12.6834 -0.0976311 12.2929 0.292893L7 5.58579L1.70711 0.292893Z"></path></svg>
+                  </button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <button onClick="{{ onWizAddCol }}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; padding: 8px 12px; border: none; background: transparent; border-radius: 4px; color: #000d6e; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="color: #0014aa; background: #f6f6f6;">
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 1C8 0.447715 7.55228 0 7 0C6.44772 0 6 0.447715 6 1V6H1C0.447715 6 0 6.44772 0 7C0 7.55228 0.447715 8 1 8H6V13C6 13.5523 6.44772 14 7 14C7.55228 14 8 13.5523 8 13V8H13C13.5523 8 14 7.55228 14 7C14 6.44772 13.5523 6 13 6H8V1Z"></path></svg>
+            Add step
+          </button>
+          <p style="font-size: 13px; color: #747474; margin: 10px 0 0;">Swim lanes (themes) can be added and edited directly on the board.</p>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 26px;">
+        <button onClick="{{ wizCancel }}" style="padding: 9px 14px; border: none; background: transparent; border-radius: 4px; color: #000d6e; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="color: #0014aa;">Cancel</button>
+        <span style="flex: 1;"></span>
+        <sc-if value="{{ wizStep2 }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ wizBack }}" style="padding: 8px 18px; border: 2px solid #000d6e; background: transparent; border-radius: 4px; color: #000d6e; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #000d6e; color: #ffffff;">Back</button>
+          <button onClick="{{ wizCreate }}" style="padding: 10px 20px; border: none; background: #000d6e; border-radius: 4px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #0014aa;" style-active="background: #000739;">Create view</button>
+        </sc-if>
+        <sc-if value="{{ wizStep1 }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ wizNext }}" style="padding: 10px 20px; border: none; background: #000d6e; border-radius: 4px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #0014aa;" style-active="background: #000739;">Continue</button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ impOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Import data" style="position: fixed; inset: 0; background: rgba(0,7,57,0.4); z-index: 110; display: flex; align-items: center; justify-content: center; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+    <div style="width: 560px; max-width: calc(100vw - 48px); max-height: 86vh; overflow: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); padding: 28px 32px; animation: balPop 300ms cubic-bezier(0.25,0.8,0.5,1);">
+      <div style="display: flex; align-items: flex-start; gap: 12px;">
+        <div style="flex: 1;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #747474; margin-bottom: 6px;">Azure DevOps export</div>
+          <h2 style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.3; margin: 0;">Import data into &ldquo;{{ impViewName }}&rdquo;</h2>
+        </div>
+        <button onClick="{{ impCancel }}" title="Close" style="width: 32px; height: 32px; border: none; background: transparent; border-radius: 4px; color: #747474; display: flex; align-items: center; justify-content: center; cursor: pointer;" style-hover="background: #f6f6f6; color: #000d6e;">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.70711 0.292893C1.31658 -0.0976311 0.683417 -0.0976311 0.292893 0.292893C-0.0976311 0.683417 -0.0976311 1.31658 0.292893 1.70711L5.58579 7L0.292893 12.2929C-0.0976311 12.6834 -0.0976311 13.3166 0.292893 13.7071C0.683417 14.0976 1.31658 14.0976 1.70711 13.7071L7 8.41421L12.2929 13.7071C12.6834 14.0976 13.3166 14.0976 13.7071 13.7071C14.0976 13.3166 14.0976 12.6834 13.7071 12.2929L8.41421 7L13.7071 1.70711C14.0976 1.31658 14.0976 0.683417 13.7071 0.292893C13.3166 -0.0976311 12.6834 -0.0976311 12.2929 0.292893L7 5.58579L1.70711 0.292893Z"></path></svg>
+        </button>
+      </div>
+      <p style="font-size: 14px; color: #747474; margin: 8px 0 20px; line-height: 1.5;">Upload a work item export &mdash; an Excel (.xlsx) or CSV export from an Azure DevOps query, or a JSON array of work items. The Epic &rarr; Business Feature &rarr; Feature hierarchy comes from parent links, Title 1/2/3 columns, or the row order of the query.</p>
+
+      <div onClick="{{ impPick }}" onDragOver="{{ impDragOver }}" onDrop="{{ impDrop }}" style="border: 2px dashed {{ impDropBorder }}; border-radius: 8px; background: {{ impDropBg }}; padding: 26px 20px; text-align: center; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="border-color: #000d6e;">
+        <sc-if value="{{ impNoFile }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 14px; font-weight: 700; color: #000d6e;">Drop your export here, or click to browse</div>
+          <div style="font-size: 12px; color: #747474; margin-top: 4px;">.xlsx, .csv or .json</div>
+        </sc-if>
+        <sc-if value="{{ impHasFile }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 14px; font-weight: 700; color: #000d6e;">{{ impFileName }}</div>
+          <div style="font-size: 12px; color: #747474; margin-top: 4px;">Click to choose a different file</div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ impHasError }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top: 14px; padding: 10px 14px; border-radius: 4px; background: #fce8e6; color: #ea1800; font-size: 13px; line-height: 1.5;">{{ impError }}</div>
+      </sc-if>
+
+      <sc-if value="{{ impReady }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+          <span style="display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #ffecbc; color: #000739;">{{ impEpicChip }}</span>
+          <span style="display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #cbf2ec; color: #1b5951;">{{ impBfChip }}</span>
+          <span style="display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; background: #e1d9ff; color: #6c2273;">{{ impFChip }}</span>
+        </div>
+        <sc-if value="{{ impHasWarnings }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 12px; padding: 10px 14px; border-radius: 4px; background: #ffecbc; color: #313131; font-size: 12px; line-height: 1.6;">
+            <sc-for list="{{ impWarnings }}" as="wr" hint-placeholder-count="1">
+              <div>{{ wr.text }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+          <sc-for list="{{ impModes }}" as="im" hint-placeholder-count="2">
+            <div onClick="{{ im.onPick }}" style="display: flex; align-items: center; gap: 12px; padding: {{ im.pad }}; border: {{ im.border }}; border-radius: 4px; background: {{ im.bg }}; cursor: pointer; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);">
+              <span style="flex: none; width: 18px; height: 18px; border-radius: 9999px; border: {{ im.radio }}; background: #ffffff;"></span>
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 14px; font-weight: 700; color: #000d6e;">{{ im.title }}</div>
+                <div style="font-size: 13px; color: #747474; line-height: 1.45;">{{ im.desc }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 26px;">
+        <button onClick="{{ impCancel }}" style="padding: 9px 14px; border: none; background: transparent; border-radius: 4px; color: #000d6e; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="color: #0014aa;">Cancel</button>
+        <span style="flex: 1;"></span>
+        <button onClick="{{ impApply }}" style="padding: 10px 20px; border: none; background: #000d6e; border-radius: 4px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: {{ impBtnCursor }}; opacity: {{ impBtnOpacity }}; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #0014aa;">Import</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ cfOpen }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Confirm dialog" style="position: fixed; inset: 0; background: rgba(0,7,57,0.4); z-index: 120; display: flex; align-items: center; justify-content: center; animation: balFade 200ms cubic-bezier(0.25,0.8,0.5,1);">
+    <div style="width: 440px; max-width: calc(100vw - 48px); background: #ffffff; border-radius: 12px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); padding: 24px 28px; animation: balPop 300ms cubic-bezier(0.25,0.8,0.5,1);">
+      <h2 style="font-family: 'BaloiseCreateHeadline', Arial, sans-serif; font-weight: 700; font-size: 20px; line-height: 1.3; margin: 0 0 10px;">{{ cfTitle }}</h2>
+      <p style="font-size: 14px; color: #313131; line-height: 1.55; margin: 0 0 22px;">{{ cfBody }}</p>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <button onClick="{{ cfCancel }}" style="padding: 9px 14px; border: none; background: transparent; border-radius: 4px; color: #000d6e; font-size: 14px; font-weight: 700; cursor: pointer;" style-hover="color: #0014aa;">Cancel</button>
+        <span style="flex: 1;"></span>
+        <button onClick="{{ cfGo }}" style="padding: 10px 20px; border: none; background: #ea1800; border-radius: 4px; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="background: #c31400;">{{ cfLabel }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toastOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 130; background: #000d6e; color: #ffffff; font-size: 14px; padding: 12px 20px; border-radius: 4px; box-shadow: 0 0 30px 0 rgba(0,7,57,0.15); max-width: 90vw; animation: balFadeUp 300ms cubic-bezier(0.25,0.8,0.5,1);">{{ toastMsg }}</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;density&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;comfortable&quot;, &quot;options&quot;: [&quot;comfortable&quot;, &quot;compact&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Board&quot;}, &quot;laneTint&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Board&quot;}, &quot;typeColorAccents&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Board&quot;}}">
+const KEY = 'bal-e2e-view-data-v4';
+
+class Component extends DCLogic {
+  state = { data: this.defaultData(), menu: null, editing: null, drag: null, over: null, wizard: null, importer: null, confirm: null, toast: null };
+
+  defaultData() {
+    const epics = [
+      { id: 'E-1024', name: 'Online claims portal', col: 'c2', assignee: 'Lena Meier', status: 'Active' },
+      { id: 'E-1031', name: 'Straight-through processing', col: 'c3', assignee: 'Jonas Widmer', status: 'Active' },
+      { id: 'E-1057', name: 'Customer communication hub', col: 'c4', assignee: 'Marco Ricci', status: 'Active' },
+      { id: 'E-1042', name: 'Garage partner network', col: 'c5', assignee: 'Nadia Rossi', status: 'Active' }
+    ];
+    const items = [
+      { id: 'b1', ado: '4510', title: 'Digital FNOL intake', type: 'BF', epic: 'E-1024', lane: 'l1', col: 'c1', assignee: 'Lena Meier', status: 'Active' },
+      { id: 'f1', ado: '4512', title: 'Guided FNOL web flow', type: 'F', parent: 'b1', assignee: 'Lena Meier', status: 'Active' },
+      { id: 'f2', ado: '4518', title: 'Photo damage upload', type: 'F', parent: 'b1', assignee: 'Sven Odermatt', status: 'New' },
+      { id: 'b2', ado: '4528', title: 'Coverage transparency', type: 'BF', epic: 'E-1024', lane: 'l1', col: 'c2', assignee: 'Aline Berger', status: 'Active' },
+      { id: 'f3', ado: '4530', title: 'Digital coverage confirmation', type: 'F', parent: 'b2', assignee: 'Aline Berger', status: 'Active' },
+      { id: 'b3', ado: '4542', title: 'Claim progress communication', type: 'BF', epic: 'E-1057', lane: 'l1', col: 'c4', assignee: 'Marco Ricci', status: 'Active' },
+      { id: 'f4', ado: '4544', title: 'Real-time claim status tracker', type: 'F', parent: 'b3', assignee: 'Marco Ricci', status: 'Active' },
+      { id: 'f5', ado: '4551', title: 'Payout notification messages', type: 'F', parent: 'b3', assignee: 'Aline Berger', status: 'New' },
+      { id: 'b4', ado: '4600', title: 'Automated claim validation', type: 'BF', epic: 'E-1031', lane: 'l2', col: 'c2', assignee: 'Jonas Widmer', status: 'Active' },
+      { id: 'f6', ado: '4602', title: 'Coverage rules engine', type: 'F', parent: 'b4', assignee: 'Jonas Widmer', status: 'Active' },
+      { id: 'f7', ado: '4609', title: 'Duplicate claim detection', type: 'F', parent: 'b4', assignee: 'Petra Kunz', status: 'Blocked' },
+      { id: 'b5', ado: '4613', title: 'AI-assisted assessment', type: 'BF', epic: 'E-1031', lane: 'l2', col: 'c3', assignee: 'Petra Kunz', status: 'Active' },
+      { id: 'f8', ado: '4615', title: 'AI damage estimation', type: 'F', parent: 'b5', assignee: 'Petra Kunz', status: 'Active' },
+      { id: 'b6', ado: '4621', title: 'Touchless settlement', type: 'BF', epic: 'E-1031', lane: 'l2', col: 'c5', assignee: 'David Frei', status: 'New' },
+      { id: 'f10', ado: '4623', title: 'Automated payout release', type: 'F', parent: 'b6', assignee: 'David Frei', status: 'New' },
+      { id: 'f11', ado: '4630', title: 'Auto-closure & archiving', type: 'F', parent: 'b6', assignee: 'David Frei', status: 'Done' },
+      { id: 'b7', ado: '4710', title: 'Partner repair orchestration', type: 'BF', epic: 'E-1042', lane: 'l3', col: 'c4', assignee: 'Nadia Rossi', status: 'Active' },
+      { id: 'f12', ado: '4712', title: 'Garage capacity matching', type: 'F', parent: 'b7', assignee: 'Tim Steiner', status: 'Active' },
+      { id: 'f13', ado: '4715', title: 'Repair order dispatch', type: 'F', parent: 'b7', assignee: 'Nadia Rossi', status: 'Active' },
+      { id: 'f14', ado: '4718', title: 'Rental car booking service', type: 'F', parent: 'b7', assignee: 'Tim Steiner', status: 'New' }
+    ];
+    return {
+      active: 'v1',
+      views: [{
+        id: 'v1', name: 'Motor claims — E2E', type: 'E2E business process',
+        columns: [
+          { id: 'c1', name: 'Report & intake' }, { id: 'c2', name: 'Coverage check' },
+          { id: 'c3', name: 'Assessment' }, { id: 'c4', name: 'Repair & services' },
+          { id: 'c5', name: 'Settlement' }, { id: 'c6', name: 'Closure' }
+        ],
+        lanes: [
+          { id: 'l1', name: 'Customer self-service' },
+          { id: 'l2', name: 'Automation & AI' },
+          { id: 'l3', name: 'Partner ecosystem' }
+        ],
+        epics, items
+      }]
+    };
+  }
+
+  componentDidMount() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.views) && s.views.length && Array.isArray(s.views[0].epics)) this.setState({ data: s });
+    } catch (e) {}
+    this.outside = (e) => {
+      if (this.state.menu && !e.target.closest('[data-menu]')) this.setState({ menu: null });
+    };
+    document.addEventListener('mousedown', this.outside);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('mousedown', this.outside);
+    clearTimeout(this.tt);
+  }
+
+  askConfirm(title, body, label, fn) { this.setState({ confirm: { title, body, label, fn } }); }
+
+  save(d) { this.setState({ data: d }); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  mut(fn) { const d = JSON.parse(JSON.stringify(this.state.data)); fn(d); this.save(d); }
+  view(d) { d = d || this.state.data; return d.views.find(v => v.id === d.active) || d.views[0]; }
+  uid(p) { return p + Math.random().toString(36).slice(2, 8); }
+  notify(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: null }), 4000); }
+
+  commitEdit() {
+    const ed = this.state.editing;
+    if (!ed) return;
+    const val = (ed.value || '').trim();
+    this.mut(d => {
+      const v = this.view(d);
+      const list = ed.kind === 'col' ? v.columns : v.lanes;
+      const t = list.find(x => x.id === ed.id);
+      if (t && val) t.name = val;
+    });
+    this.setState({ editing: null });
+  }
+
+  readImportFile(file) {
+    this.parseImport(file).then(
+      parsed => this.setState({ importer: { ...this.state.importer, fileName: file.name, parsed, error: null } }),
+      err => this.setState({ importer: { ...this.state.importer, fileName: file.name, parsed: null, error: err && err.message ? err.message : String(err) } })
+    );
+  }
+
+  async parseImport(file) {
+    if (/\.xlsx$/i.test(file.name)) {
+      const rows = await this.parseXlsx(await file.arrayBuffer());
+      return this.normalizeImport(this.rowsToRaw(rows));
+    }
+    const src = (await file.text()).replace(/^\uFEFF/, '').trim();
+    if (!src) throw new Error('The file is empty.');
+    const raw = (/\.json$/i.test(file.name) || src[0] === '[' || src[0] === '{')
+      ? this.jsonToRaw(src)
+      : this.rowsToRaw(this.parseCsv(src));
+    return this.normalizeImport(raw);
+  }
+
+  async parseXlsx(buf) {
+    const u8 = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Not a valid .xlsx file.');
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    const entries = {};
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true);
+      const csize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const commentLen = dv.getUint16(off + 32, true);
+      const lho = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+      entries[name] = { method, csize, lho };
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    const inflate = async (e) => {
+      const nLen = dv.getUint16(e.lho + 26, true);
+      const xLen = dv.getUint16(e.lho + 28, true);
+      const start = e.lho + 30 + nLen + xLen;
+      const bytes = u8.subarray(start, start + e.csize);
+      if (e.method === 0) return new TextDecoder().decode(bytes);
+      return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    };
+    const xml = async (name) => new DOMParser().parseFromString(await inflate(entries[name]), 'application/xml');
+    const els = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+    const sheetName = Object.keys(entries).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+    if (!sheetName) throw new Error('No worksheet found in the .xlsx file.');
+    const shared = [];
+    if (entries['xl/sharedStrings.xml']) {
+      els(await xml('xl/sharedStrings.xml'), 'si').forEach(si => {
+        shared.push(els(si, 't').map(t => t.textContent).join(''));
+      });
+    }
+    const rows = [];
+    els(await xml(sheetName), 'row').forEach(r => {
+      const cells = [];
+      els(r, 'c').forEach(c => {
+        const letters = (c.getAttribute('r') || '').replace(/\d+$/, '');
+        let ci = 0;
+        for (const ch of letters) ci = ci * 26 + (ch.charCodeAt(0) - 64);
+        ci = Math.max(ci - 1, cells.length);
+        const t = c.getAttribute('t');
+        let val = '';
+        if (t === 'inlineStr') { const tn = els(c, 't')[0]; val = tn ? tn.textContent : ''; }
+        else {
+          const vn = els(c, 'v')[0];
+          val = vn ? vn.textContent : '';
+          if (t === 's') val = shared[parseInt(val, 10)] ?? '';
+        }
+        while (cells.length < ci) cells.push('');
+        cells[ci] = String(val);
+      });
+      rows.push(cells);
+    });
+    return rows;
+  }
+
+  parseCsv(text) {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        if (row.length > 1 || row[0].trim() !== '') rows.push(row);
+        row = [];
+      } else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); if (row.length > 1 || row[0].trim() !== '') rows.push(row); }
+    return rows;
+  }
+
+  rowsToRaw(rows) {
+    if (rows.length < 2) throw new Error('The file has no data rows.');
+    const header = rows[0].map(h => String(h).trim().toLowerCase());
+    const iId = header.indexOf('id');
+    const iType = header.indexOf('work item type');
+    const iAssignee = header.indexOf('assigned to');
+    const iState = header.indexOf('state');
+    const iParent = header.indexOf('parent');
+    const titleCols = header.map((h, i) => /^title( \d+)?$/.test(h) ? i : -1).filter(i => i >= 0);
+    if (iId < 0 || iType < 0 || !titleCols.length) {
+      throw new Error('This does not look like an Azure DevOps export — expected columns: ID, Work Item Type, Title (or Title 1/2/3), and optionally Assigned To, State, Parent.');
+    }
+    const isTree = titleCols.length > 1;
+    const raw = []; const stack = [];
+    rows.slice(1).forEach(r => {
+      const cell = i => ((i >= 0 && r[i]) || '').trim();
+      const id = cell(iId);
+      if (!id) return;
+      let title = '', level = 0;
+      for (let li = 0; li < titleCols.length; li++) {
+        if (cell(titleCols[li])) { title = cell(titleCols[li]); level = li; break; }
+      }
+      let parentId = cell(iParent);
+      if (!parentId && isTree && level > 0) parentId = stack[level - 1] || '';
+      if (isTree) { stack[level] = id; stack.length = level + 1; }
+      raw.push({ id, type: cell(iType), title, assignee: cell(iAssignee), state: cell(iState), parentId });
+    });
+    return raw;
+  }
+
+  jsonToRaw(text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error('Not valid JSON: ' + e.message); }
+    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+    if (!arr) throw new Error('JSON must be an array of work items, or an object with an "items" array. Each item needs id, type, title — and optionally assignedTo, state, parent.');
+    return arr.map(o => ({
+      id: String(o.id ?? '').trim(),
+      type: String(o.type ?? o.workItemType ?? '').trim(),
+      title: String(o.title ?? '').trim(),
+      assignee: String(o.assignee ?? o.assignedTo ?? '').trim(),
+      state: String(o.state ?? o.status ?? '').trim(),
+      parentId: String(o.parent ?? o.parentId ?? '').trim()
+    }));
+  }
+
+  normalizeImport(raw) {
+    const typeOf = t => {
+      const s = (t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (s === 'business feature' || s === 'businessfeature' || s === 'bf') return 'BF';
+      if (s === 'feature' || s === 'f') return 'F';
+      if (s === 'epic' || s.endsWith(' epic')) return 'Epic';
+      return null;
+    };
+    const stateMap = {
+      new: 'New', proposed: 'New', 'to do': 'New', approved: 'New',
+      'idea ongoing': 'New', 'ready for pi planning': 'New', 'planned in pi': 'New',
+      active: 'Active', 'in progress': 'Active', committed: 'Active', doing: 'Active',
+      implementing: 'Active', 'implementation ongoing': 'Active', analysis: 'Active',
+      blocked: 'Blocked', 'on hold': 'Blocked',
+      done: 'Done', closed: 'Done', resolved: 'Done', completed: 'Done'
+    };
+    const stateOf = s => stateMap[(s || '').toLowerCase().trim()] || ((s || '').trim() || 'New');
+    const cleanName = a => {
+      a = (a || '').replace(/<[^>]*>/g, '').trim();
+      const parts = a.split(',');
+      if (parts.length === 2) a = parts[1].trim() + ' ' + parts[0].trim();
+      return a || 'Unassigned';
+    };
+
+    const warnings = [], epics = [], bfs = [], fs = [];
+    const seen = new Set();
+    let noId = 0, otherType = 0, dupes = 0, removed = 0;
+    let lastEpicAdo = '', lastBfAdo = '';
+    raw.forEach(r => {
+      if (!r.id) { noId++; return; }
+      const ty = typeOf(r.type);
+      if (!ty) { otherType++; return; }
+      if ((r.state || '').toLowerCase().trim() === 'removed') { removed++; return; }
+      if (seen.has(r.id)) { dupes++; return; }
+      seen.add(r.id);
+      const base = { ado: r.id, title: r.title || '(untitled)', assignee: cleanName(r.assignee), status: stateOf(r.state), parentAdo: r.parentId };
+      if (ty === 'Epic') {
+        const m = base.title.match(/^\[([^\]]+)\](\**)\s*[-—–]*\s*(.*)$/);
+        if (m) { base.ref = m[1] + m[2]; if (m[3]) base.title = m[3]; }
+        lastEpicAdo = r.id; lastBfAdo = '';
+        epics.push(base);
+      } else if (ty === 'BF') {
+        if (!base.parentAdo) base.parentAdo = lastEpicAdo;
+        lastBfAdo = r.id;
+        bfs.push(base);
+      } else {
+        if (!base.parentAdo) base.parentAdo = lastBfAdo;
+        fs.push(base);
+      }
+    });
+    if (!epics.length && !bfs.length && !fs.length) throw new Error('No epics, business features or features were found in the file.');
+    const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+    if (otherType) warnings.push(plural(otherType, 'item with another work item type (e.g. user story, task) was ignored.', 'items with other work item types (e.g. user stories, tasks) were ignored.'));
+    if (removed) warnings.push(plural(removed, 'item in state "Removed" was skipped.', 'items in state "Removed" were skipped.'));
+    if (noId) warnings.push(plural(noId, 'row without an ID was skipped.', 'rows without an ID were skipped.'));
+    if (dupes) warnings.push(plural(dupes, 'duplicate ID was ignored.', 'duplicate IDs were ignored.'));
+    const epicAdos = new Set(epics.map(e => e.ado));
+    const bfAdos = new Set(bfs.map(b => b.ado));
+    const orphanF = fs.filter(f => !f.parentAdo || !bfAdos.has(f.parentAdo)).length;
+    const bfNoEpic = bfs.filter(b => !b.parentAdo || !epicAdos.has(b.parentAdo)).length;
+    if (orphanF) warnings.push(plural(orphanF, 'feature has', 'features have') + ' no business feature parent in this file — linked to an existing item where the ID matches, otherwise skipped.');
+    if (bfNoEpic) warnings.push(plural(bfNoEpic, 'business feature has', 'business features have') + ' no epic parent in this file.');
+    return { epics, bfs, fs, warnings };
+  }
+
+  applyImport() {
+    const imp = this.state.importer;
+    if (!imp || !imp.parsed) return;
+    const { epics, bfs, fs } = imp.parsed;
+    const merge = imp.mode === 'merge';
+    let skippedF = 0, res = null;
+    this.mut(d => {
+      const v = this.view(d);
+      const firstLane = v.lanes[0].id;
+      const firstCol = v.columns[0].id;
+      if (!merge) { v.epics = []; v.items = []; }
+      const epicIdByAdo = {};
+      epics.forEach(ep => {
+        const id = 'E-' + ep.ado;
+        epicIdByAdo[ep.ado] = id;
+        const ex = v.epics.find(x => x.id === id);
+        if (ex) { ex.name = ep.title; ex.assignee = ep.assignee; ex.status = ep.status; ex.ref = ep.ref || ex.ref; }
+        else v.epics.push({ id, ref: ep.ref, name: ep.title, col: null, assignee: ep.assignee, status: ep.status });
+      });
+      const bfIdByAdo = {};
+      bfs.forEach(bf => {
+        const epicId = epicIdByAdo[bf.parentAdo] || (v.epics.some(x => x.id === 'E-' + bf.parentAdo) ? 'E-' + bf.parentAdo : '');
+        const ex = v.items.find(x => x.type === 'BF' && x.ado === bf.ado);
+        if (ex) { bfIdByAdo[bf.ado] = ex.id; ex.title = bf.title; ex.assignee = bf.assignee; ex.status = bf.status; if (epicId) ex.epic = epicId; }
+        else {
+          const id = 'b' + bf.ado;
+          bfIdByAdo[bf.ado] = id;
+          v.items.push({ id, ado: bf.ado, title: bf.title, type: 'BF', epic: epicId, lane: firstLane, col: firstCol, assignee: bf.assignee, status: bf.status });
+        }
+      });
+      fs.forEach(f => {
+        const parentBf = v.items.find(x => x.type === 'BF' && x.ado === f.parentAdo);
+        const parentId = bfIdByAdo[f.parentAdo] || (parentBf ? parentBf.id : '');
+        const ex = v.items.find(x => x.type === 'F' && x.ado === f.ado);
+        if (ex) { ex.title = f.title; ex.assignee = f.assignee; ex.status = f.status; if (parentId) ex.parent = parentId; }
+        else if (parentId) v.items.push({ id: 'f' + f.ado, ado: f.ado, title: f.title, type: 'F', parent: parentId, assignee: f.assignee, status: f.status });
+        else skippedF++;
+      });
+      v.importedFrom = imp.fileName;
+      v.importedAt = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      res = { name: v.name, epics: v.epics.length, items: v.items.length, unplaced: v.epics.filter(e => !e.col).length };
+    });
+    this.setState({ importer: null });
+    let msg = (merge ? 'Merged' : 'Imported') + ' "' + imp.fileName + '" into "' + res.name + '" — ' + res.epics + ' epics, ' + res.items + ' linked items';
+    if (res.unplaced) msg += ' · ' + res.unplaced + ' epics are in the holding bay, drag each onto its process step';
+    if (skippedF) msg += ' (' + skippedF + ' features skipped — no matching parent)';
+    this.notify(msg);
+  }
+
+  epicCellHandlers(colId, key) {
+    return {
+      onDragOver: (e) => {
+        const dg = this.state.drag;
+        if (!dg || dg.kind !== 'epic') return;
+        const occupied = this.view().epics.some(x => x.col === colId && x.id !== dg.id);
+        if (occupied) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (this.state.over !== key) this.setState({ over: key });
+      },
+      onDragLeave: () => { if (this.state.over === key) this.setState({ over: null }); },
+      onDrop: (e) => {
+        e.preventDefault();
+        const dg = this.state.drag;
+        let moved = null;
+        if (dg && dg.kind === 'epic') this.mut(dd => {
+          const vv = this.view(dd);
+          if (vv.epics.some(x => x.col === colId && x.id !== dg.id)) return;
+          const ep = vv.epics.find(x => x.id === dg.id);
+          if (!ep) return;
+          const fromIdx = vv.columns.findIndex(x => x.id === ep.col);
+          const toIdx = vv.columns.findIndex(x => x.id === colId);
+          const delta = fromIdx < 0 ? 0 : toIdx - fromIdx;
+          ep.col = colId;
+          if (delta !== 0) {
+            const bfs = vv.items.filter(it => it.type === 'BF' && it.epic === ep.id);
+            bfs.forEach(it => {
+              const i = vv.columns.findIndex(x => x.id === it.col);
+              const ni = Math.min(Math.max(i + delta, 0), vv.columns.length - 1);
+              it.col = vv.columns[ni].id;
+            });
+            const nKids = bfs.length + vv.items.filter(it => it.type === 'F' && bfs.some(b => b.id === it.parent)).length;
+            moved = { ref: ep.id, n: nKids, col: vv.columns[toIdx].name };
+          }
+        });
+        this.setState({ drag: null, over: null });
+        if (moved) this.notify('Epic ' + moved.ref + ' moved to "' + moved.col + '" \u2014 ' + moved.n + ' linked items moved along');
+      }
+    };
+  }
+
+  laneCellHandlers(laneId, colId, key) {
+    return {
+      onDragOver: (e) => {
+        const dg = this.state.drag;
+        if (!dg || dg.kind !== 'bf') return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (this.state.over !== key) this.setState({ over: key });
+      },
+      onDragLeave: () => { if (this.state.over === key) this.setState({ over: null }); },
+      onDrop: (e) => {
+        e.preventDefault();
+        const dg = this.state.drag;
+        if (dg && dg.kind === 'bf') this.mut(dd => {
+          const it = this.view(dd).items.find(x => x.id === dg.id);
+          if (it) { it.lane = laneId; it.col = colId; }
+        });
+        this.setState({ drag: null, over: null });
+      }
+    };
+  }
+
+  renderVals() {
+    const st = this.state, d = st.data, v = this.view();
+    const compact = (this.props.density ?? 'comfortable') === 'compact';
+    const laneTint = this.props.laneTint ?? true;
+    const accents = this.props.typeColorAccents ?? true;
+    const statusColor = { New: '#747474', Active: '#1c77d2', Blocked: '#ea1800', Done: '#168741' };
+    const typeMeta = { BF: { label: 'Business Feature', bg: '#cbf2ec', fg: '#1b5951' }, F: { label: 'Feature', bg: '#e1d9ff', fg: '#6c2273' } };
+    const initials = n => n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const ed = st.editing;
+
+    const dragProps = (kind, obj) => ({
+      opacity: st.drag && st.drag.id === obj.id ? 0.35 : 1,
+      onDragStart: (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', obj.id); } catch (err) {}
+        this.setState({ drag: { kind, id: obj.id } });
+      },
+      onDragEnd: () => this.setState({ drag: null, over: null })
+    });
+
+    const cardVM = (it) => ({
+      ado: '#' + it.ado, title: it.title,
+      typeLabel: typeMeta[it.type].label, typeBg: typeMeta[it.type].bg, typeFg: typeMeta[it.type].fg,
+      statusLabel: it.status, statusColor: statusColor[it.status] || '#747474',
+      initials: initials(it.assignee), assignee: it.assignee
+    });
+
+    const colOf = (it) => {
+      if (it.type === 'BF') return it.col;
+      const p = v.items.find(x => x.id === it.parent);
+      return p ? p.col : null;
+    };
+
+    const cols = v.columns.map(c => ({
+      name: c.name,
+      count: v.epics.filter(ep => ep.col === c.id).length + v.items.filter(it => colOf(it) === c.id).length,
+      isEditing: !!(ed && ed.kind === 'col' && ed.id === c.id),
+      notEditing: !(ed && ed.kind === 'col' && ed.id === c.id),
+      editValue: ed ? ed.value : '',
+      menuOpen: !!(st.menu && st.menu.kind === 'col' && st.menu.id === c.id),
+      canDelete: v.columns.length > 1,
+      onMenu: (e) => {
+        e.stopPropagation();
+        const m = this.state.menu;
+        this.setState({ menu: m && m.kind === 'col' && m.id === c.id ? null : { kind: 'col', id: c.id } });
+      },
+      onRename: () => this.setState({ menu: null, editing: { kind: 'col', id: c.id, value: c.name } }),
+      onDelete: () => {
+        this.setState({ menu: null });
+        const nEpics = v.epics.filter(ep => ep.col === c.id).length;
+        const bfsIn = v.items.filter(it => it.type === 'BF' && it.col === c.id);
+        const nF = v.items.filter(it => it.type === 'F' && bfsIn.some(b => b.id === it.parent)).length;
+        const target = v.columns.find(x => x.id !== c.id);
+        const parts = [];
+        if (nEpics) parts.push(nEpics + (nEpics === 1 ? ' epic moves to the holding bay' : ' epics move to the holding bay'));
+        if (bfsIn.length) parts.push(bfsIn.length + ' business feature' + (bfsIn.length === 1 ? '' : 's') + (nF ? ' (with ' + nF + ' attached features)' : '') + (bfsIn.length === 1 ? ' moves' : ' move') + ' to "' + target.name + '"');
+        const body = 'This removes the column "' + c.name + '" from this view.' + (parts.length ? ' No cards are deleted — ' + parts.join(', and ') + '.' : ' It has no cards.');
+        this.askConfirm('Delete column "' + c.name + '"?', body, 'Delete column', () => {
+          this.mut(dd => {
+            const vv = this.view(dd);
+            if (vv.columns.length <= 1) return;
+            const first = vv.columns.find(x => x.id !== c.id);
+            vv.items.forEach(it => { if (it.col === c.id) it.col = first.id; });
+            vv.epics.forEach(ep => { if (ep.col === c.id) ep.col = null; });
+            vv.columns = vv.columns.filter(x => x.id !== c.id);
+          });
+          this.notify('Column "' + c.name + '" deleted' + (parts.length ? ' — ' + parts.join(', and ') : ''));
+        });
+      }
+    }));
+
+    const epicVM = (ep) => {
+      const bfs = v.items.filter(it => it.type === 'BF' && it.epic === ep.id);
+      const nF = v.items.filter(it => it.type === 'F' && bfs.some(b => b.id === it.parent)).length;
+      return {
+            ref: ep.ref || ep.id, name: ep.name,
+            counts: bfs.length + ' BF \u00b7 ' + nF + ' F',
+            statusLabel: ep.status, statusColor: statusColor[ep.status] || '#747474',
+            initials: initials(ep.assignee), assignee: ep.assignee,
+            onDelete: (e) => {
+              e.stopPropagation();
+              this.askConfirm(
+                'Delete epic ' + (ep.ref || ep.id) + '?',
+                'This removes "' + ep.name + '"' + (bfs.length || nF ? ' and its ' + bfs.length + ' business features and ' + nF + ' features' : '') + ' from this view.',
+                'Delete epic',
+                () => {
+                  this.mut(dd => {
+                    const vv = this.view(dd);
+                    const bfIds = vv.items.filter(it => it.type === 'BF' && it.epic === ep.id).map(b => b.id);
+                    vv.items = vv.items.filter(it => !(it.type === 'BF' && it.epic === ep.id) && !(it.type === 'F' && bfIds.includes(it.parent)));
+                    vv.epics = vv.epics.filter(x => x.id !== ep.id);
+                  });
+                  this.notify('Epic ' + (ep.ref || ep.id) + ' deleted \u2014 ' + (bfs.length + nF) + ' linked items removed');
+                }
+              );
+            },
+        ...dragProps('epic', ep)
+      };
+    };
+
+    const epicCells = v.columns.map(c => {
+      const key = 'epic|' + c.id;
+      const over = st.over === key && st.drag;
+      return {
+        bg: over ? '#e5e7f0' : 'transparent',
+        outline: over ? '2px dashed #000d6e' : '2px dashed transparent',
+        epicCards: v.epics.filter(ep => ep.col === c.id).map(epicVM),
+        ...this.epicCellHandlers(c.id, key)
+      };
+    });
+
+    const colIds = new Set(v.columns.map(c => c.id));
+    const unplaced = v.epics.filter(ep => !ep.col || !colIds.has(ep.col));
+    const shelfOver = st.over === 'epic|shelf' && st.drag;
+
+    const lanes = v.lanes.map(l => {
+      const laneBfs = v.items.filter(it => it.type === 'BF' && it.lane === l.id);
+      const laneCount = laneBfs.length + v.items.filter(it => it.type === 'F' && laneBfs.some(b => b.id === it.parent)).length;
+      return {
+        name: l.name,
+        count: laneCount,
+        collapsed: !!l.collapsed, expanded: !l.collapsed,
+        caret: l.collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+        isEditing: !!(ed && ed.kind === 'lane' && ed.id === l.id),
+        notEditing: !(ed && ed.kind === 'lane' && ed.id === l.id),
+        editValue: ed ? ed.value : '',
+        canDelete: v.lanes.length > 1,
+        onToggle: () => this.mut(dd => { const ll = this.view(dd).lanes.find(x => x.id === l.id); if (ll) ll.collapsed = !ll.collapsed; }),
+        onRename: () => this.setState({ editing: { kind: 'lane', id: l.id, value: l.name } }),
+        onDelete: () => {
+          let target = '';
+          this.mut(dd => {
+            const vv = this.view(dd);
+            if (vv.lanes.length <= 1) return;
+            const first = vv.lanes.find(x => x.id !== l.id);
+            target = first.name;
+            vv.items.forEach(it => { if (it.lane === l.id) it.lane = first.id; });
+            vv.lanes = vv.lanes.filter(x => x.id !== l.id);
+          });
+          this.notify('Swim lane "' + l.name + '" deleted — its cards moved to "' + target + '"');
+        },
+        cells: v.columns.map(c => {
+          const key = l.id + '|' + c.id;
+          const over = st.over === key && st.drag;
+          const groups = v.items.filter(it => it.type === 'BF' && it.lane === l.id && it.col === c.id).map(bf => {
+            const children = v.items.filter(x => x.type === 'F' && x.parent === bf.id).map(f => ({
+              ...cardVM(f),
+              onDelete: (e) => {
+                e.stopPropagation();
+                this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(y => y.id !== f.id); });
+                this.notify('Feature ' + f.ado + ' "' + f.title + '" deleted');
+              }
+            }));
+            const parentEpic = v.epics.find(x => x.id === bf.epic);
+            const onBfDelete = (e) => {
+              e.stopPropagation();
+              const kids = children.length;
+              const doIt = () => {
+                this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(x => x.id !== bf.id && !(x.type === 'F' && x.parent === bf.id)); });
+                this.notify('Business feature ' + bf.ado + ' deleted' + (kids ? ' with ' + kids + ' attached features' : ''));
+              };
+              if (kids) this.askConfirm('Delete business feature ' + bf.ado + '?', 'This removes "' + bf.title + '" and its ' + kids + ' attached features from this view.', 'Delete', doIt);
+              else doIt();
+            };
+            return {
+              bf: { ...cardVM(bf), epicRef: parentEpic ? (parentEpic.ref || parentEpic.id) : (bf.epic || '—'), onDelete: onBfDelete, ...dragProps('bf', bf) },
+              children, hasChildren: children.length > 0,
+              rail: accents ? '#21d9ac' : '#b6b6b6'
+            };
+          });
+          return {
+            bg: over ? '#e5e7f0' : 'transparent',
+            outline: over ? '2px dashed #000d6e' : '2px dashed transparent',
+            groups,
+            ...this.laneCellHandlers(l.id, c.id, key)
+          };
+        })
+      };
+    });
+
+    const w = st.wizard;
+    const imp = st.importer;
+    const impReady = !!(imp && imp.parsed);
+
+    return {
+      viewName: v.name,
+      typeLabel: v.type,
+      syncText: v.importedFrom
+        ? 'Imported from ' + v.importedFrom + ' \u00b7 ' + v.epics.length + ' epics \u00b7 ' + v.items.length + ' linked items \u00b7 ' + v.importedAt
+        : 'Synced from Azure DevOps \u00b7 ' + v.epics.length + ' epics \u00b7 ' + v.items.length + ' linked items \u00b7 12 min ago',
+      viewMenuOpen: !!(st.menu && st.menu.kind === 'view'),
+      onViewMenuToggle: () => {
+        const m = this.state.menu;
+        this.setState({ menu: m && m.kind === 'view' ? null : { kind: 'view' } });
+      },
+      viewsList: d.views.map(vv => ({
+        name: vv.name, type: vv.type, active: vv.id === d.active,
+        onPick: () => { this.setState({ menu: null }); this.mut(dd => { dd.active = vv.id; }); }
+      })),
+      onResetData: () => {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        this.setState({ data: this.defaultData(), menu: null });
+        this.notify('Demo data reset');
+      },
+      shelfVisible: unplaced.length > 0 || !!(st.drag && st.drag.kind === 'epic'),
+      shelfCount: unplaced.length,
+      shelfCards: unplaced.map(epicVM),
+      shelfEmpty: unplaced.length === 0,
+      shelfHint: unplaced.length ? 'Epics waiting to be placed — drag each one onto its process step.' : 'Drop an epic here to take it off its step.',
+      bayBg: shelfOver ? '#0014aa' : '#000d6e',
+      bayOutline: shelfOver ? '2px dashed #fa9319' : '2px dashed transparent',
+      shelfDragOver: (e) => {
+        const dg = this.state.drag;
+        if (!dg || dg.kind !== 'epic') return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (this.state.over !== 'epic|shelf') this.setState({ over: 'epic|shelf' });
+      },
+      shelfDragLeave: () => { if (this.state.over === 'epic|shelf') this.setState({ over: null }); },
+      shelfDrop: (e) => {
+        e.preventDefault();
+        const dg = this.state.drag;
+        if (dg && dg.kind === 'epic') this.mut(dd => { const ep = this.view(dd).epics.find(x => x.id === dg.id); if (ep) ep.col = null; });
+        this.setState({ drag: null, over: null });
+      },
+      gridTemplate: 'repeat(' + v.columns.length + ', minmax(260px, 1fr)) 44px',
+      minW: (v.columns.length * 261 + 44 + 32) + 'px',
+      cols, epicCells, lanes,
+      epicCount: v.epics.length,
+      addColumn: () => {
+        const nid = this.uid('c');
+        this.mut(dd => { this.view(dd).columns.push({ id: nid, name: 'New step' }); });
+        this.setState({ editing: { kind: 'col', id: nid, value: 'New step' } });
+      },
+      addLane: () => {
+        const nid = this.uid('l');
+        this.mut(dd => { this.view(dd).lanes.push({ id: nid, name: 'New theme' }); });
+        this.setState({ editing: { kind: 'lane', id: nid, value: 'New theme' } });
+      },
+      onEditChange: (e) => this.setState({ editing: { ...this.state.editing, value: e.target.value } }),
+      onEditKey: (e) => {
+        if (e.key === 'Enter') this.commitEdit();
+        if (e.key === 'Escape') this.setState({ editing: null });
+      },
+      onEditBlur: () => this.commitEdit(),
+      cardPad: compact ? '8px 10px' : '10px 12px',
+      titleFs: compact ? '13px' : '14px',
+      subPad: compact ? '6px 9px' : '8px 10px',
+      subFs: compact ? '12px' : '13px',
+      showAName: !compact,
+      laneBg: laneTint ? '#e9fbf7' : '#ffffff',
+      epicBandBg: laneTint ? '#ffecbc' : '#ffffff',
+      wizOpen: !!w,
+      wizStep1: !!w && w.step === 1,
+      wizStep2: !!w && w.step === 2,
+      wizStepLabel: w ? (w.step === 1 ? 'Step 1 of 2 \u00b7 Basics' : 'Step 2 of 2 \u00b7 Process steps') : '',
+      wizName: w ? w.name : '',
+      onWizName: (e) => this.setState({ wizard: { ...this.state.wizard, name: e.target.value } }),
+      wizTypes: [
+        { title: 'E2E business process', desc: 'Kanban of epics and their linked items across the steps of a business process.', disabled: false, pad: '11px 13px', border: '2px solid #000d6e', bg: '#fafafa', opacity: 1, radio: '6px solid #000d6e' },
+        { title: 'Dependency map', desc: 'Visualise dependencies between epics and features.', disabled: true, pad: '12px 14px', border: '1px solid #e8e8e8', bg: '#ffffff', opacity: 0.6, radio: '2px solid #b6b6b6' },
+        { title: 'Release timeline', desc: 'Plan features across quarters and releases.', disabled: true, pad: '12px 14px', border: '1px solid #e8e8e8', bg: '#ffffff', opacity: 0.6, radio: '2px solid #b6b6b6' }
+      ],
+      wizCols: w ? w.cols.map((val, i) => ({
+        num: i + 1, value: val, canRemove: w.cols.length > 1,
+        onChange: (e) => {
+          const cols2 = [...this.state.wizard.cols]; cols2[i] = e.target.value;
+          this.setState({ wizard: { ...this.state.wizard, cols: cols2 } });
+        },
+        onRemove: () => this.setState({ wizard: { ...this.state.wizard, cols: this.state.wizard.cols.filter((_, x) => x !== i) } })
+      })) : [],
+      onWizAddCol: () => this.setState({ wizard: { ...this.state.wizard, cols: [...this.state.wizard.cols, ''] } }),
+      onOpenWizard: () => this.setState({ menu: null, wizard: { step: 1, name: '', cols: ['Intake', 'Processing', 'Decision', 'Closure'] } }),
+      wizCancel: () => this.setState({ wizard: null }),
+      wizBack: () => this.setState({ wizard: { ...this.state.wizard, step: 1 } }),
+      wizNext: () => this.setState({ wizard: { ...this.state.wizard, step: 2 } }),
+      wizCreate: () => {
+        const wz = this.state.wizard;
+        const name = (wz.name || '').trim() || 'Untitled E2E view';
+        const names = wz.cols.map(s => s.trim()).filter(Boolean);
+        const cols2 = (names.length ? names : ['Step 1']).map(n => ({ id: this.uid('c'), name: n }));
+        const src = this.view();
+        const laneId = this.uid('l');
+        const nv = {
+          id: this.uid('v'), name, type: 'E2E business process',
+          columns: cols2, lanes: [{ id: laneId, name: 'General' }],
+          epics: src.epics.map(ep => ({ ...ep, col: null })),
+          items: src.items.map(it => (it.type === 'BF' ? { ...it, lane: laneId, col: cols2[0].id } : { ...it }))
+        };
+        this.mut(dd => { dd.views.push(nv); dd.active = nv.id; });
+        this.setState({ wizard: null });
+        this.notify('View "' + name + '" created \u2014 ' + nv.epics.length + ' epics and ' + nv.items.length + ' linked items imported');
+      },
+      onClearView: () => this.askConfirm(
+        'Clear view "' + v.name + '"?',
+        'This removes all ' + v.epics.length + ' epics and ' + v.items.length + ' linked items from this view. Columns and swim lanes are kept.',
+        'Clear view',
+        () => {
+          this.mut(dd => { const vv = this.view(dd); vv.epics = []; vv.items = []; });
+          this.notify('View "' + v.name + '" cleared');
+        }
+      ),
+      cfOpen: !!st.confirm,
+      cfTitle: st.confirm ? st.confirm.title : '',
+      cfBody: st.confirm ? st.confirm.body : '',
+      cfLabel: st.confirm ? st.confirm.label : '',
+      cfCancel: () => this.setState({ confirm: null }),
+      cfGo: () => {
+        const c = this.state.confirm;
+        this.setState({ confirm: null });
+        if (c && c.fn) c.fn();
+      },
+      onOpenImport: () => this.setState({ menu: null, importer: { fileName: null, parsed: null, error: null, mode: 'replace' } }),
+      impOpen: !!imp,
+      impViewName: v.name,
+      impCancel: () => this.setState({ importer: null }),
+      impPick: () => {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json';
+        inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) this.readImportFile(f); };
+        inp.click();
+      },
+      impDragOver: (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; },
+      impDrop: (e) => { e.preventDefault(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) this.readImportFile(f); },
+      impNoFile: !(imp && imp.fileName),
+      impHasFile: !!(imp && imp.fileName),
+      impFileName: imp ? (imp.fileName || '') : '',
+      impDropBorder: impReady ? '#168741' : '#b6b6b6',
+      impDropBg: impReady ? '#e9fbf7' : 'transparent',
+      impHasError: !!(imp && imp.error),
+      impError: imp ? (imp.error || '') : '',
+      impReady,
+      impEpicChip: impReady ? imp.parsed.epics.length + (imp.parsed.epics.length === 1 ? ' epic' : ' epics') : '',
+      impBfChip: impReady ? imp.parsed.bfs.length + (imp.parsed.bfs.length === 1 ? ' business feature' : ' business features') : '',
+      impFChip: impReady ? imp.parsed.fs.length + (imp.parsed.fs.length === 1 ? ' feature' : ' features') : '',
+      impHasWarnings: !!(impReady && imp.parsed.warnings.length),
+      impWarnings: impReady ? imp.parsed.warnings.map(t => ({ text: t })) : [],
+      impModes: imp ? [
+        { key: 'replace', title: 'Replace contents', desc: 'Clear "' + v.name + '" and repopulate it from the file. Columns and swim lanes are kept.' },
+        { key: 'merge', title: 'Merge & update', desc: 'Update items that already exist (matched by ID) and add new ones. Nothing is removed.' }
+      ].map(m => ({
+        title: m.title, desc: m.desc,
+        pad: imp.mode === m.key ? '11px 13px' : '12px 14px',
+        border: imp.mode === m.key ? '2px solid #000d6e' : '1px solid #e8e8e8',
+        bg: imp.mode === m.key ? '#fafafa' : '#ffffff',
+        radio: imp.mode === m.key ? '6px solid #000d6e' : '2px solid #b6b6b6',
+        onPick: () => this.setState({ importer: { ...this.state.importer, mode: m.key } })
+      })) : [],
+      impApply: () => { if (impReady) this.applyImport(); },
+      impBtnOpacity: impReady ? 1 : 0.45,
+      impBtnCursor: impReady ? 'pointer' : 'default',
+      toastOpen: !!st.toast,
+      toastMsg: st.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+ID,Work Item Type,Title 1,Title 2,Title 3,Assigned To,State
+2100,Epic,Household claims journey,,,Sara Keller <sara.keller@baloise.ch>,Active
+2110,Business Feature,,Water damage self-report,,Sara Keller <sara.keller@baloise.ch>,Active
+2111,Feature,,,Guided damage questionnaire,Luc Favre <luc.favre@baloise.ch>,Active
+2112,Feature,,,Document & receipt upload,Luc Favre <luc.favre@baloise.ch>,New
+2120,Business Feature,,Emergency craftsman dispatch,,Milo Brunner <milo.brunner@baloise.ch>,New
+2121,Feature,,,Craftsman availability search,Milo Brunner <milo.brunner@baloise.ch>,New
+2200,Epic,Fraud prevention,,,Iris Baumann <iris.baumann@baloise.ch>,Active
+2210,Business Feature,,Anomaly scoring at intake,,Iris Baumann <iris.baumann@baloise.ch>,Active
+2211,Feature,,,Claims history cross-check,Noah Vogel <noah.vogel@baloise.ch>,Active
+2212,Feature,,,Image forensics service,Noah Vogel <noah.vogel@baloise.ch>,Blocked
+2300,Epic,Paperless settlement,,,Elena Sutter <elena.sutter@baloise.ch>,New
+2310,Business Feature,,Digital payout consent,,Elena Sutter <elena.sutter@baloise.ch>,New
+2311,Feature,,,E-signature integration,Jan Hofer <jan.hofer@baloise.ch>,New
+2312,Feature,,,Instant payout rails,Jan Hofer <jan.hofer@baloise.ch>,New
+2400,Task,Update onboarding docs,,,Jan Hofer <jan.hofer@baloise.ch>,Active

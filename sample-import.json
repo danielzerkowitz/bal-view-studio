@@ -1,0 +1,10 @@
+[
+  { "id": "3100", "type": "Epic", "title": "Broker portal revamp", "assignedTo": "Tom Weber", "state": "Active" },
+  { "id": "3110", "type": "Business Feature", "title": "Broker onboarding flow", "assignedTo": "Tom Weber", "state": "Active", "parent": "3100" },
+  { "id": "3111", "type": "Feature", "title": "Identity verification service", "assignedTo": "Mia Graf", "state": "In Progress", "parent": "3110" },
+  { "id": "3112", "type": "Feature", "title": "Contract upload & parsing", "assignedTo": "Mia Graf", "state": "New", "parent": "3110" },
+  { "id": "3200", "type": "Epic", "title": "Pricing engine modernisation", "assignedTo": "Ravi Nair", "state": "Active" },
+  { "id": "3210", "type": "Business Feature", "title": "Real-time quote calculation", "assignedTo": "Ravi Nair", "state": "Active", "parent": "3200" },
+  { "id": "3211", "type": "Feature", "title": "Tariff rules microservice", "assignedTo": "Lea Frey", "state": "Active", "parent": "3210" },
+  { "id": "3212", "type": "Feature", "title": "Quote comparison API", "assignedTo": "Lea Frey", "state": "Closed", "parent": "3210" }
+]
