@@ -21,9 +21,9 @@ python3 -m http.server 8642
   - **JSON** — an array of `{ id, type, title, assignedTo, state, parent }` objects.
   - Two modes: **Replace contents** or **Merge & update** (matched by work item ID, nothing removed).
   - Maps Baloise work item types ("Baloise Epic") and states (Idea Ongoing, Implementing, Planned in PI, …); items in state "Removed" are skipped; `[E0815]`-style epic refs are extracted from titles.
-- **Holding bay** — imported epics land in a bay on the left instead of arbitrary columns; drag each onto its process step (linked items only follow on step-to-step moves). Drag an epic back onto the bay to unassign it. The bay hides itself when empty.
+- **Holding bay** — every imported card (epics and business features with their features) lands in a bay on the left, grouped per epic; nothing is auto-placed on the board. Drag epics onto their process step and business features onto a lane/step (linked items only follow epics on step-to-step moves). Drag any card back onto the bay to unassign it. The bay hides itself when empty.
 - **Board editing** — add/rename/delete columns and swim lanes, drag business features between lanes and steps, one epic per step with linked items following.
-- **Deleting** — delete an epic (with its business features and features), a business feature (with its features), single features, columns, or clear the whole view — all destructive actions ask for confirmation with exact counts first.
+- **Deleting** — delete an epic (with its business features and features), a business feature (with its features), single features, columns, swim lanes, or clear the whole view — all destructive actions ask for confirmation with exact counts first.
 - **Persistence** — the board state is kept in `localStorage`. "Reset demo data" in the view menu restores the demo content.
 
 `sample-import.csv` and `sample-import.json` are included for trying the import.

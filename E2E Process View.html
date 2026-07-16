@@ -102,31 +102,59 @@ button, input { font-family: inherit; }
           <div style="font-size: 12px; color: rgba(255,255,255,0.66); margin-top: 5px; line-height: 1.5;">{{ shelfHint }}</div>
         </div>
         <div style="flex: 1; overflow-y: auto; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 12px; outline: {{ bayOutline }}; outline-offset: -8px; border-radius: 12px;">
-          <sc-for list="{{ shelfCards }}" as="sh" hint-placeholder-count="2">
-            <div draggable="true" onDragStart="{{ sh.onDragStart }}" onDragEnd="{{ sh.onDragEnd }}" style="flex: none; background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.3); cursor: grab; opacity: {{ sh.opacity }}; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.5);">
-              <div style="background: #fa9319; color: #000739; display: flex; align-items: center; gap: 7px; padding: 5px 12px;">
-                <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Epic</span>
-                <span style="font-size: 11px; font-weight: 700; opacity: 0.8;">{{ sh.ref }}</span>
-                <span style="flex: 1;"></span>
-                <span style="font-size: 11px; font-weight: 700;">{{ sh.counts }}</span>
-                <button onClick="{{ sh.onDelete }}" title="Delete epic and its linked items" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #000739; opacity: 0.55; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -6px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="opacity: 1; background: rgba(0,7,57,0.12);">
-                  <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
-                </button>
-              </div>
-              <div style="padding: {{ cardPad }}; display: flex; flex-direction: column; gap: 7px;">
-                <div style="font-size: {{ titleFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ sh.name }}</div>
-                <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
-                  <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ sh.initials }}</span>
-                  <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
-                    <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ sh.assignee }}</span>
-                  </sc-if>
-                  <span style="flex: 1;"></span>
-                  <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
-                    <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ sh.statusColor }};"></span>
-                    {{ sh.statusLabel }}
-                  </span>
+          <sc-for list="{{ shelfGroups }}" as="sg" hint-placeholder-count="2">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 8px;">
+              <sc-if value="{{ sg.hasEpic }}" hint-placeholder-val="{{ true }}">
+                <div draggable="true" onDragStart="{{ sg.epic.onDragStart }}" onDragEnd="{{ sg.epic.onDragEnd }}" style="background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.3); cursor: grab; opacity: {{ sg.epic.opacity }}; display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.5);">
+                  <div style="background: #fa9319; color: #000739; display: flex; align-items: center; gap: 7px; padding: 5px 12px;">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">Epic</span>
+                    <span style="font-size: 11px; font-weight: 700; opacity: 0.8;">{{ sg.epic.ref }}</span>
+                    <span style="flex: 1;"></span>
+                    <span style="font-size: 11px; font-weight: 700;">{{ sg.epic.counts }}</span>
+                    <button onClick="{{ sg.epic.onDelete }}" title="Delete epic and its linked items" style="flex: none; width: 20px; height: 20px; border: none; background: transparent; border-radius: 4px; color: #000739; opacity: 0.55; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -6px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="opacity: 1; background: rgba(0,7,57,0.12);">
+                      <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                    </button>
+                  </div>
+                  <div style="padding: {{ cardPad }}; display: flex; flex-direction: column; gap: 7px;">
+                    <div style="font-size: {{ titleFs }}; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ sg.epic.name }}</div>
+                    <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+                      <span style="flex: none; width: 22px; height: 22px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ sg.epic.initials }}</span>
+                      <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                        <span style="font-size: 12px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ sg.epic.assignee }}</span>
+                      </sc-if>
+                      <span style="flex: 1;"></span>
+                      <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #313131; flex: none;">
+                        <span style="width: 8px; height: 8px; border-radius: 9999px; background: {{ sg.epic.statusColor }};"></span>
+                        {{ sg.epic.statusLabel }}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </sc-if>
+              <sc-for list="{{ sg.bfs }}" as="sb" hint-placeholder-count="1">
+                <div draggable="true" onDragStart="{{ sb.onDragStart }}" onDragEnd="{{ sb.onDragEnd }}" style="margin-left: {{ sg.indent }}; background: #ffffff; border-radius: 4px; box-shadow: 0 2px 5px 1px rgba(0,7,57,0.3); padding: 8px 10px; cursor: grab; opacity: {{ sb.opacity }}; display: flex; flex-direction: column; gap: 6px; transition: box-shadow 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="box-shadow: 0 0 30px 0 rgba(0,7,57,0.5);">
+                  <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                    <span style="font-size: 11px; font-weight: 700; color: #747474; flex: none;">{{ sb.ado }}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #747474; flex: none;"><span style="width: 6px; height: 6px; border-radius: 2px; background: #fa9319;"></span>{{ sb.epicRef }}</span>
+                    <span style="flex: 1;"></span>
+                    <span style="font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: {{ sb.typeBg }}; color: {{ sb.typeFg }}; white-space: nowrap;">BF</span>
+                    <button onClick="{{ sb.onDelete }}" title="Delete business feature and its features" style="flex: none; width: 18px; height: 18px; border: none; background: transparent; border-radius: 4px; color: #b6b6b6; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; margin-right: -4px; transition: all 300ms cubic-bezier(0.25,0.8,0.5,1);" style-hover="color: #ea1800; background: #fce8e6;">
+                      <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5C7.46413 1.5 7.90925 1.68437 8.23744 2.01256C8.4448 2.21993 8.59475 2.47397 8.67705 2.75H5.32295C5.40525 2.47397 5.5552 2.21993 5.76256 2.01256ZM3.78868 2.75C3.89405 2.07321 4.21153 1.44227 4.7019 0.951903C5.3114 0.34241 6.13805 0 7 0C7.86195 0 8.6886 0.34241 9.2981 0.951903C9.78847 1.44227 10.106 2.07321 10.2113 2.75H13C13.4142 2.75 13.75 3.08579 13.75 3.5C13.75 3.91422 13.4142 4.25 13 4.25H12V12.5C12 12.8978 11.842 13.2794 11.5607 13.5607C11.2794 13.842 10.8978 14 10.5 14H3.5C3.10217 14 2.72064 13.842 2.43934 13.5607C2.15804 13.2794 2 12.8978 2 12.5V4.25H1C0.585786 4.25 0.25 3.91422 0.25 3.5C0.25 3.08579 0.585786 2.75 1 2.75H3.78868ZM5 5.87646C5.34518 5.87646 5.625 6.15629 5.625 6.50146V10.503C5.625 10.8481 5.34518 11.128 5 11.128C4.65482 11.128 4.375 10.8481 4.375 10.503V6.50146C4.375 6.15629 4.65482 5.87646 5 5.87646ZM9.625 6.50146C9.625 6.15629 9.34518 5.87646 9 5.87646C8.65482 5.87646 8.375 6.15629 8.375 6.50146V10.503C8.375 10.8481 8.65482 11.128 9 11.128C9.34518 11.128 9.625 10.8481 9.625 10.503V6.50146Z"></path></svg>
+                    </button>
+                  </div>
+                  <div style="font-size: 12px; font-weight: 700; color: #000d6e; line-height: 1.35; overflow: hidden; max-height: 2.7em;">{{ sb.title }}</div>
+                  <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                    <span style="flex: none; width: 18px; height: 18px; border-radius: 9999px; background: #e5e7f0; color: #000d6e; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{ sb.initials }}</span>
+                    <sc-if value="{{ showAName }}" hint-placeholder-val="{{ true }}">
+                      <span style="font-size: 11px; color: #747474; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ sb.assignee }}</span>
+                    </sc-if>
+                    <span style="flex: 1;"></span>
+                    <sc-if value="{{ sb.hasF }}" hint-placeholder-val="{{ true }}">
+                      <span style="font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; background: #e1d9ff; color: #6c2273; flex: none;">{{ sb.fBadge }}</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
             </div>
           </sc-for>
           <sc-if value="{{ shelfEmpty }}" hint-placeholder-val="{{ false }}">
@@ -361,7 +389,7 @@ button, input { font-family: inherit; }
       <sc-if value="{{ wizStep2 }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <label style="font-size: 14px; font-weight: 700;">Process steps (columns)</label>
-          <p style="font-size: 13px; color: #747474; margin: 0 0 6px; line-height: 1.5;">Each column is one step of the business process. Imported epics land in the holding bay on the left &mdash; drag each one onto its step. Business features land in the first step with their features attached.</p>
+          <p style="font-size: 13px; color: #747474; margin: 0 0 6px; line-height: 1.5;">Each column is one step of the business process. All imported cards land in the holding bay on the left &mdash; drag epics onto their steps and business features (with their features attached) onto the board.</p>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <sc-for list="{{ wizCols }}" as="wc" hint-placeholder-count="4">
               <div style="display: flex; align-items: center; gap: 10px;">
@@ -793,8 +821,6 @@ class Component extends DCLogic {
     let skippedF = 0, res = null;
     this.mut(d => {
       const v = this.view(d);
-      const firstLane = v.lanes[0].id;
-      const firstCol = v.columns[0].id;
       if (!merge) { v.epics = []; v.items = []; }
       const epicIdByAdo = {};
       epics.forEach(ep => {
@@ -812,7 +838,7 @@ class Component extends DCLogic {
         else {
           const id = 'b' + bf.ado;
           bfIdByAdo[bf.ado] = id;
-          v.items.push({ id, ado: bf.ado, title: bf.title, type: 'BF', epic: epicId, lane: firstLane, col: firstCol, assignee: bf.assignee, status: bf.status });
+          v.items.push({ id, ado: bf.ado, title: bf.title, type: 'BF', epic: epicId, lane: null, col: null, assignee: bf.assignee, status: bf.status });
         }
       });
       fs.forEach(f => {
@@ -825,11 +851,11 @@ class Component extends DCLogic {
       });
       v.importedFrom = imp.fileName;
       v.importedAt = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      res = { name: v.name, epics: v.epics.length, items: v.items.length, unplaced: v.epics.filter(e => !e.col).length };
+      res = { name: v.name, epics: v.epics.length, items: v.items.length, unplaced: v.epics.filter(e => !e.col).length + v.items.filter(i => i.type === 'BF' && !i.lane).length };
     });
     this.setState({ importer: null });
     let msg = (merge ? 'Merged' : 'Imported') + ' "' + imp.fileName + '" into "' + res.name + '" — ' + res.epics + ' epics, ' + res.items + ' linked items';
-    if (res.unplaced) msg += ' · ' + res.unplaced + ' epics are in the holding bay, drag each onto its process step';
+    if (res.unplaced) msg += ' · everything starts in the holding bay, drag each card onto the board';
     if (skippedF) msg += ' (' + skippedF + ' features skipped — no matching parent)';
     this.notify(msg);
   }
@@ -1010,8 +1036,41 @@ class Component extends DCLogic {
     });
 
     const colIds = new Set(v.columns.map(c => c.id));
+    const laneIds = new Set(v.lanes.map(l => l.id));
     const unplaced = v.epics.filter(ep => !ep.col || !colIds.has(ep.col));
+    const unplacedBfs = v.items.filter(it => it.type === 'BF' && (!it.lane || !laneIds.has(it.lane) || !it.col || !colIds.has(it.col)));
     const shelfOver = st.over === 'epic|shelf' && st.drag;
+
+    const featVM = (f) => ({
+      ...cardVM(f),
+      onDelete: (e) => {
+        e.stopPropagation();
+        this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(y => y.id !== f.id); });
+        this.notify('Feature ' + f.ado + ' "' + f.title + '" deleted');
+      }
+    });
+    const epicRefOf = (bf) => { const pe = v.epics.find(x => x.id === bf.epic); return pe ? (pe.ref || pe.id) : (bf.epic || '—'); };
+    const bfDelete = (bf, kids) => (e) => {
+      e.stopPropagation();
+      const doIt = () => {
+        this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(x => x.id !== bf.id && !(x.type === 'F' && x.parent === bf.id)); });
+        this.notify('Business feature ' + bf.ado + ' deleted' + (kids ? ' with ' + kids + ' attached features' : ''));
+      };
+      if (kids) this.askConfirm('Delete business feature ' + bf.ado + '?', 'This removes "' + bf.title + '" and its ' + kids + ' attached features from this view.', 'Delete', doIt);
+      else doIt();
+    };
+    const bayBfVM = (bf) => {
+      const kids = v.items.filter(x => x.type === 'F' && x.parent === bf.id).length;
+      return { ...cardVM(bf), epicRef: epicRefOf(bf), hasF: kids > 0, fBadge: kids + ' F', onDelete: bfDelete(bf, kids), ...dragProps('bf', bf) };
+    };
+    const shelfGroups = unplaced.map(ep => ({
+      hasEpic: true, indent: '14px',
+      epic: epicVM(ep),
+      bfs: unplacedBfs.filter(b => b.epic === ep.id).map(bayBfVM)
+    }));
+    const looseBfs = unplacedBfs.filter(b => !unplaced.some(ep => ep.id === b.epic)).map(bayBfVM);
+    if (looseBfs.length) shelfGroups.push({ hasEpic: false, indent: '0px', epic: null, bfs: looseBfs });
+    const shelfCount = unplaced.length + unplacedBfs.length;
 
     const lanes = v.lanes.map(l => {
       const laneBfs = v.items.filter(it => it.type === 'BF' && it.lane === l.id);
@@ -1028,42 +1087,30 @@ class Component extends DCLogic {
         onToggle: () => this.mut(dd => { const ll = this.view(dd).lanes.find(x => x.id === l.id); if (ll) ll.collapsed = !ll.collapsed; }),
         onRename: () => this.setState({ editing: { kind: 'lane', id: l.id, value: l.name } }),
         onDelete: () => {
-          let target = '';
-          this.mut(dd => {
-            const vv = this.view(dd);
-            if (vv.lanes.length <= 1) return;
-            const first = vv.lanes.find(x => x.id !== l.id);
-            target = first.name;
-            vv.items.forEach(it => { if (it.lane === l.id) it.lane = first.id; });
-            vv.lanes = vv.lanes.filter(x => x.id !== l.id);
+          const target = v.lanes.find(x => x.id !== l.id);
+          const nBf = laneBfs.length;
+          const nF = laneCount - nBf;
+          const body = 'This removes the swim lane "' + l.name + '" from this view.' + (nBf
+            ? ' No cards are deleted — ' + nBf + ' business feature' + (nBf === 1 ? '' : 's') + (nF ? ' (with ' + nF + ' attached features)' : '') + (nBf === 1 ? ' moves' : ' move') + ' to "' + target.name + '".'
+            : ' It has no cards.');
+          this.askConfirm('Delete swim lane "' + l.name + '"?', body, 'Delete lane', () => {
+            this.mut(dd => {
+              const vv = this.view(dd);
+              if (vv.lanes.length <= 1) return;
+              const first = vv.lanes.find(x => x.id !== l.id);
+              vv.items.forEach(it => { if (it.lane === l.id) it.lane = first.id; });
+              vv.lanes = vv.lanes.filter(x => x.id !== l.id);
+            });
+            this.notify('Swim lane "' + l.name + '" deleted' + (nBf ? ' — its cards moved to "' + target.name + '"' : ''));
           });
-          this.notify('Swim lane "' + l.name + '" deleted — its cards moved to "' + target + '"');
         },
         cells: v.columns.map(c => {
           const key = l.id + '|' + c.id;
           const over = st.over === key && st.drag;
           const groups = v.items.filter(it => it.type === 'BF' && it.lane === l.id && it.col === c.id).map(bf => {
-            const children = v.items.filter(x => x.type === 'F' && x.parent === bf.id).map(f => ({
-              ...cardVM(f),
-              onDelete: (e) => {
-                e.stopPropagation();
-                this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(y => y.id !== f.id); });
-                this.notify('Feature ' + f.ado + ' "' + f.title + '" deleted');
-              }
-            }));
-            const parentEpic = v.epics.find(x => x.id === bf.epic);
-            const onBfDelete = (e) => {
-              e.stopPropagation();
-              const kids = children.length;
-              const doIt = () => {
-                this.mut(dd => { const vv = this.view(dd); vv.items = vv.items.filter(x => x.id !== bf.id && !(x.type === 'F' && x.parent === bf.id)); });
-                this.notify('Business feature ' + bf.ado + ' deleted' + (kids ? ' with ' + kids + ' attached features' : ''));
-              };
-              if (kids) this.askConfirm('Delete business feature ' + bf.ado + '?', 'This removes "' + bf.title + '" and its ' + kids + ' attached features from this view.', 'Delete', doIt);
-              else doIt();
-            };
+            const children = v.items.filter(x => x.type === 'F' && x.parent === bf.id).map(featVM);
             return {
-              bf: { ...cardVM(bf), epicRef: parentEpic ? (parentEpic.ref || parentEpic.id) : (bf.epic || '—'), onDelete: onBfDelete, ...dragProps('bf', bf) },
+              bf: { ...cardVM(bf), epicRef: epicRefOf(bf), onDelete: bfDelete(bf, children.length), ...dragProps('bf', bf) },
               children, hasChildren: children.length > 0,
               rail: accents ? '#21d9ac' : '#b6b6b6'
             };
@@ -1102,16 +1149,16 @@ class Component extends DCLogic {
         this.setState({ data: this.defaultData(), menu: null });
         this.notify('Demo data reset');
       },
-      shelfVisible: unplaced.length > 0 || !!(st.drag && st.drag.kind === 'epic'),
-      shelfCount: unplaced.length,
-      shelfCards: unplaced.map(epicVM),
-      shelfEmpty: unplaced.length === 0,
-      shelfHint: unplaced.length ? 'Epics waiting to be placed — drag each one onto its process step.' : 'Drop an epic here to take it off its step.',
+      shelfVisible: shelfCount > 0 || !!(st.drag && (st.drag.kind === 'epic' || st.drag.kind === 'bf')),
+      shelfCount,
+      shelfGroups,
+      shelfEmpty: shelfCount === 0,
+      shelfHint: shelfCount ? 'Cards waiting to be placed — drag epics onto their process step and business features onto the board.' : 'Drop a card here to take it off the board.',
       bayBg: shelfOver ? '#0014aa' : '#000d6e',
       bayOutline: shelfOver ? '2px dashed #fa9319' : '2px dashed transparent',
       shelfDragOver: (e) => {
         const dg = this.state.drag;
-        if (!dg || dg.kind !== 'epic') return;
+        if (!dg || (dg.kind !== 'epic' && dg.kind !== 'bf')) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
         if (this.state.over !== 'epic|shelf') this.setState({ over: 'epic|shelf' });
@@ -1121,6 +1168,7 @@ class Component extends DCLogic {
         e.preventDefault();
         const dg = this.state.drag;
         if (dg && dg.kind === 'epic') this.mut(dd => { const ep = this.view(dd).epics.find(x => x.id === dg.id); if (ep) ep.col = null; });
+        if (dg && dg.kind === 'bf') this.mut(dd => { const it = this.view(dd).items.find(x => x.id === dg.id); if (it) { it.lane = null; it.col = null; } });
         this.setState({ drag: null, over: null });
       },
       gridTemplate: 'repeat(' + v.columns.length + ', minmax(260px, 1fr)) 44px',
@@ -1185,7 +1233,7 @@ class Component extends DCLogic {
           id: this.uid('v'), name, type: 'E2E business process',
           columns: cols2, lanes: [{ id: laneId, name: 'General' }],
           epics: src.epics.map(ep => ({ ...ep, col: null })),
-          items: src.items.map(it => (it.type === 'BF' ? { ...it, lane: laneId, col: cols2[0].id } : { ...it }))
+          items: src.items.map(it => (it.type === 'BF' ? { ...it, lane: null, col: null } : { ...it }))
         };
         this.mut(dd => { dd.views.push(nv); dd.active = nv.id; });
         this.setState({ wizard: null });
